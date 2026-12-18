@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isClassTeacher(classId) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/classes/$(classId))
+        && get(/databases/$(database)/documents/classes/$(classId)).data.teacherUid == request.auth.uid;
+    }
+
+    // 1. Hồ sơ giáo viên
+    match /teachers/{teacherUid} {
+      allow read, write: if isSignedIn() && request.auth.uid == teacherUid;
+    }
+
+    // 2. Bảng tra cứu mã lớp (chỉ cho get đúng mã, cấm list toàn bộ mã lớp)
+    match /classCodes/{code} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create, update, delete: if isSignedIn()
+        && request.resource.data.teacherUid == request.auth.uid;
+    }
+
+    // 3. Lớp học & dữ liệu tiến độ / bài làm / lời phê
+    match /classes/{classId} {
+      allow read: if isClassTeacher(classId);
+      allow create: if isSignedIn() && request.resource.data.teacherUid == request.auth.uid;
+      allow update, delete: if isClassTeacher(classId);
+
+      // Tiến độ thành viên: học sinh chỉ đọc/ghi đúng uid của mình; giáo viên lớp đọc toàn bộ
+      match /members/{studentUid} {
+        allow read: if (isSignedIn() && request.auth.uid == studentUid) || isClassTeacher(classId);
+        allow create, update: if isSignedIn()
+          && request.auth.uid == studentUid
+          && request.resource.data.consent == true;
+        allow delete: if isClassTeacher(classId);
+      }
+
+      // Bài làm chi tiết: học sinh chỉ ghi bài của mình; giáo viên lớp chỉ đọc
+      match /submissions/{subId} {
+        allow read: if isClassTeacher(classId)
+          || (isSignedIn() && resource.data.studentUid == request.auth.uid);
+        allow create, update: if isSignedIn()
+          && request.resource.data.studentUid == request.auth.uid;
+        allow delete: if false;
+      }
+
+      // Điểm & lời phê giáo viên: CHỈ giáo viên lớp ghi; học sinh chỉ đọc bài của mình
+      match /feedback/{subId} {
+        allow read: if isClassTeacher(classId)
+          || (isSignedIn() && resource.data.studentUid == request.auth.uid);
+        allow create, update, delete: if isClassTeacher(classId)
+          && request.resource.data.teacherUid == request.auth.uid;
+      }
+    }
+
+    // 4. Giữ nguyên collection đồng bộ syncCode cũ của học sinh (chặn tạo mới mã < 12 ký tự)
+    match /tram_van_8plus_progress/{syncCode} {
+      allow read, update: if true;
+      allow create: if syncCode.size() >= 12;
+      allow delete: if false;
+    }
+  }
+}
