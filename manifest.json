@@ -1,0 +1,11 @@
+{
+  "name": "Y Khoa Thực Chứng",
+  "short_name": "Y Khoa",
+  "description": "Tra cứu bệnh lý, dinh dưỡng và giao thức chăm sóc sức khỏe theo y học thực chứng",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F7F9",
+  "theme_color": "#0E5A52",
+  "lang": "vi"
+}
