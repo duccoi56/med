@@ -1,0 +1,52 @@
+:root {
+      --bg-app: #F6F7F9;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFF2F5;
+      --bg-desktop: #EAECEF;
+      --text-primary: #111827;
+      --text-secondary: #5A6472;
+      --text-tertiary: #7B8594;
+      --border-hairline: #E5E7EB;
+      --accent: #0E5A52;
+      --accent-soft: #E8F2F0;
+      --accent-hover: #0A4640;
+      --red: #B42318;
+      --red-soft: #FEF3F2;
+      --red-border: #FECDCA;
+      --amber: #B54708;
+      --amber-soft: #FFFAEB;
+      --amber-border: #FEDF89;
+      --green: #067647;
+      --green-soft: #ECFDF3;
+      --green-border: #ABEFC6;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Be Vietnam Pro", system-ui, sans-serif;
+      --ios-ease: cubic-bezier(0.32, 0.72, 0, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --tabbar-height: 62px;
+      --radius-group: 14px;
+      --radius-pill: 999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-desktop);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
