@@ -771,7 +771,7 @@ const TIPS = [
     "isEmergency": true,
     "urgency": "emergency-115",
     "emergencyRule": "Nếu nạn nhân KHÔNG thể ho thành tiếng, KHÔNG nói được, ôm cổ, mặt tím tái hoặc bất tỉnh: gọi cấp cứu 115 NGAY lập tức và thực hiện nghiệm pháp tống dị vật tức thì (nếu bất tỉnh, chuyển sang ép tim CPR ngay).",
-    "action": "Nếu nạn nhân còn ho mạnh được: khuyến khích tiếp tục ho, không vỗ lưng. Nếu tắc hoàn toàn ở người lớn/trẻ >1 tuổi còn tỉnh: đứng sau lưng, vòng tay ôm bụng trên rốn dưới mũi ức, nắm tay thành nắm đấm và giật mạnh vào trong – hướng lên trên (Heimlich) 5 lần liên tiếp (hoặc luân phiên 5 cái vỗ lưng + 5 lần ép bụng) đến khi dị vật bật ra. Với trẻ nhũ nhi (<1 tuổi): đặt trẻ nằm sấp dọc cẳng tay đầu thấp hơn thân, vỗ dứt khoát 5 lần giữa hai xương bả vai; sau đó lật ngửa đầu thấp hơn thân và dùng 2 ngón tay ấn ngực 5 lần giữa hai núm vú; lặp lại đến khi dị vật ra ngoài hoặc trẻ bất tỉnh thì bắt đầu CPR.",
+    "action": "Nếu nạn nhân còn ho mạnh được: khuyến khích tiếp tục ho, không vỗ lưng. Theo AHA 2025, nếu tắc hoàn toàn ở người lớn/trẻ >1 tuổi còn tỉnh: luân phiên 5 cái vỗ lưng dứt khoát giữa hai xương bả vai (bắt đầu bằng vỗ lưng) với 5 lần ép bụng Heimlich (đứng sau lưng, nắm đấm đặt trên rốn dưới mũi ức, giật mạnh vào trong – hướng lên trên) cho đến khi dị vật bật ra. Với trẻ nhũ nhi (<1 tuổi): đặt trẻ nằm sấp dọc cẳng tay đầu thấp hơn thân, vỗ dứt khoát 5 lần giữa hai xương bả vai; sau đó lật ngửa đầu thấp hơn thân và dùng GÓT MỘT BÀN TAY (bỏ kỹ thuật 2 ngón tay) ấn ngực 5 lần ở nửa dưới xương ức; lặp lại đến khi dị vật ra ngoài hoặc trẻ bất tỉnh thì bắt đầu CPR ngay.",
     "mechanism": "Ép bụng (ở người lớn/trẻ lớn) hoặc vỗ lưng – ấn ngực (ở trẻ <1 tuổi) làm tăng đột ngột áp lực lồng ngực giống như một cơn ho nhân tạo mạnh, đẩy luồng khí còn lại trong phổi bật dị vật ra khỏi thanh quản/khí quản.",
     "cautions": "Với phụ nữ mang thai lớn hoặc người quá béo phì không vòng tay qua bụng được: đặt tay lên giữa xương ức để ÉP NGỰC thay vì ép bụng. Sau khi dị vật đã bật ra thành công bằng nghiệm pháp Heimlich, vẫn nên đi khám bác sĩ để kiểm tra tổn thương nội tạng hoặc dị vật sót.",
     "neverDo": [
@@ -779,7 +779,7 @@ const TIPS = [
       "KHÔNG làm nghiệm pháp ép bụng (Heimlich) cho trẻ dưới 1 tuổi vì dễ gây vỡ gan/lách.",
       "KHÔNG cho nạn nhân uống nước hoặc nuốt cơm để trôi dị vật đường thở."
     ],
-    "source": "AHA First Aid & Basic Life Support Guidelines (2024); ERC Resuscitation Guidelines; Hội Chữ thập đỏ.",
+    "source": "AHA CPR & First Aid Guidelines (2025); ERC Resuscitation Guidelines; Hội Chữ thập đỏ.",
     "relatedDiseases": [],
     "relatedNutrients": [],
     "relatedDrugs": []

@@ -11,18 +11,18 @@
   <meta name="theme-color" content="#0E5A52">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Y Khoa Thực Chứng">
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=2.14.1">
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=2.14.1">
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=2.14.1">
-  <link rel="manifest" href="./manifest.json?v=2.14.1">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png?v=3.0.1">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=3.0.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=3.0.1">
+  <link rel="manifest" href="./manifest.json?v=3.0.1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles/tokens.css?v=2.14.1">
-  <link rel="stylesheet" href="./styles/layout.css?v=2.14.1">
-  <link rel="stylesheet" href="./styles/components.css?v=2.14.1">
+  <link rel="stylesheet" href="./styles/tokens.css?v=3.0.1">
+  <link rel="stylesheet" href="./styles/layout.css?v=3.0.1">
+  <link rel="stylesheet" href="./styles/components.css?v=3.0.1">
   <script>
     (function(){
       try {
@@ -46,6 +46,13 @@
         <div class="header-top-row">
           <h1 class="page-title" id="headerTitle">Tổng quan</h1>
           <div class="header-actions">
+            <button type="button" class="icon-btn emergency-header-btn" id="emergencyBtn" aria-label="Khẩn cấp 115 và Hạ sốt nhanh">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>115</span>
+            </button>
             <button type="button" class="icon-btn header-history-btn" id="historyBtn" aria-label="Lịch sử đọc gần đây">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"></path>
@@ -159,22 +166,30 @@
         <div class="sheet-body" id="sheetBody"></div>
       </section>
 
+      <!-- Dedicated A4 Print Container -->
+      <div id="printArea" class="print-only" aria-hidden="true"></div>
+
       <!-- Toast -->
       <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
     </div>
   </div>
-  <script src="./data/diseases.js?v=2.14.1"></script>
-  <script src="./data/nutrients.js?v=2.14.1"></script>
-  <script src="./data/drugs.js?v=2.14.1"></script>
-  <script src="./data/tips.js?v=2.14.1"></script>
-  <script src="./data/screening.js?v=2.14.1"></script>
-  <script src="./js/store.js?v=2.14.1"></script>
-  <script src="./js/calculators.js?v=2.14.1"></script>
-  <script src="./js/personal.js?v=2.14.1"></script>
-  <script src="./js/search.js?v=2.14.1"></script>
-  <script src="./js/render-tabs.js?v=2.14.1"></script>
-  <script src="./js/render-sheets.js?v=2.14.1"></script>
-  <script src="./js/gestures.js?v=2.14.1"></script>
-  <script src="./js/main.js?v=2.14.1"></script>
+  <script src="./data/diseases.js?v=3.0.1"></script>
+  <script src="./data/diseases-v3.js?v=3.0.1"></script>
+  <script src="./data/nutrients.js?v=3.0.1"></script>
+  <script src="./data/drugs.js?v=3.0.1"></script>
+  <script src="./data/tips.js?v=3.0.1"></script>
+  <script src="./data/screening.js?v=3.0.1"></script>
+  <script src="./data/labs.js?v=3.0.1"></script>
+  <script src="./js/store.js?v=3.0.1"></script>
+  <script src="./js/svg-charts.js?v=3.0.1"></script>
+  <script src="./js/first-aid-diagrams.js?v=3.0.1"></script>
+  <script src="./js/body-map.js?v=3.0.1"></script>
+  <script src="./js/calculators.js?v=3.0.1"></script>
+  <script src="./js/personal.js?v=3.0.1"></script>
+  <script src="./js/search.js?v=3.0.1"></script>
+  <script src="./js/render-tabs.js?v=3.0.1"></script>
+  <script src="./js/render-sheets.js?v=3.0.1"></script>
+  <script src="./js/gestures.js?v=3.0.1"></script>
+  <script src="./js/main.js?v=3.0.1"></script>
 </body>
 </html>

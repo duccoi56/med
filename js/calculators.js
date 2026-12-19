@@ -102,11 +102,18 @@ function computeFindrisc() {
   const waist = m.waist;
   const isMale = c.sex === "male";
 
+  const isAsian = (f.thresholdMode || "asian") === "asian";
   const pAge = age < 45 ? 0 : (age <= 54 ? 2 : (age <= 64 ? 3 : 4));
-  const pBmi = bmi < 25 ? 0 : (bmi <= 30 ? 1 : 3);
-  const pWaist = isMale
-    ? (waist < 94 ? 0 : (waist <= 102 ? 3 : 4))
-    : (waist < 80 ? 0 : (waist <= 88 ? 3 : 4));
+  const pBmi = isAsian
+    ? (bmi < 23 ? 0 : (bmi < 25 ? 1 : 3))
+    : (bmi < 25 ? 0 : (bmi <= 30 ? 1 : 3));
+  const pWaist = isAsian
+    ? (isMale
+      ? (waist < 90 ? 0 : (waist <= 99 ? 3 : 4))
+      : (waist < 80 ? 0 : (waist <= 87 ? 3 : 4)))
+    : (isMale
+      ? (waist < 94 ? 0 : (waist <= 102 ? 3 : 4))
+      : (waist < 80 ? 0 : (waist <= 88 ? 3 : 4)));
   const pAct = f.activityDaily === "yes" ? 0 : 2;
   const pVeg = f.vegDaily === "yes" ? 0 : 1;
   const pBp = f.bpMeds === "yes" ? 2 : 0;
@@ -152,7 +159,7 @@ function computeFindrisc() {
     { label: "Tiền sử gia đình đái tháo đường", pts: pFam }
   ];
 
-  return { valid: true, score, band, tenYearRisk, badgeClass, advice, breakdown, bmiNum: bmi, whtr: m.whtr };
+  return { valid: true, score, band, tenYearRisk, badgeClass, advice, breakdown, bmiNum: bmi, whtr: m.whtr, isAsian };
 }
 
 function renderClinicalCalculators() {
@@ -167,6 +174,7 @@ function renderClinicalCalculators() {
       <button type="button" class="chip-btn ${mode === "packyears" ? "active" : ""}" data-tool-mode="packyears">Bao-năm hút thuốc (LDCT)</button>
       <button type="button" class="chip-btn ${mode === "hbpm" ? "active" : ""}" data-tool-mode="hbpm">Trung bình Huyết áp 7 ngày</button>
       <button type="button" class="chip-btn ${mode === "egfr" ? "active" : ""}" data-tool-mode="egfr">Ước tính eGFR (CKD-EPI 2021)</button>
+      <button type="button" class="chip-btn ${mode === "bodymap" ? "active" : ""}" data-tool-mode="bodymap">Bản đồ vùng đau</button>
     </div>
   `;
 
@@ -177,6 +185,7 @@ function renderClinicalCalculators() {
   if (mode === "packyears") return toolNav + renderPackYearsTool();
   if (mode === "hbpm") return toolNav + renderHbpmTool();
   if (mode === "egfr") return toolNav + renderEgfrTool();
+  if (mode === "bodymap" && typeof renderBodyPainMapTool === "function") return toolNav + renderBodyPainMapTool();
 
   const c = state.calc;
   const m = computeMetrics();
@@ -251,6 +260,7 @@ function renderCalcReadoutInner(m) {
         <span class="calc-value">${m.whtr}</span>
         <span class="badge ${m.whtrBadgeClass}">${escapeHtml(m.whtrLabel)}</span>
       </div>
+      ${typeof renderWhtrGaugeSvg === "function" ? renderWhtrGaugeSvg(parseFloat(m.whtr)) : ""}
       <div class="calc-subgrid">
         <div>
           <span class="calc-sub-label">Vòng eo hiện tại</span>
@@ -270,6 +280,7 @@ function renderCalcReadoutInner(m) {
         <span class="calc-value">${m.bmi} kg/m²</span>
         <span class="badge ${m.bmiBadgeClass}">${escapeHtml(m.bmiLabel)}</span>
       </div>
+      ${typeof renderBmiGaugeSvg === "function" ? renderBmiGaugeSvg(m.bmiNum) : ""}
       <p class="calc-note">Ngưỡng châu Á: &lt;18,5 Thiếu cân; 18,5–22,9 Bình thường; 23,0–24,9 Thừa cân; ≥25,0 Béo phì. Luôn đọc kết hợp với WHtR vì BMI không phân biệt cơ bắp và mỡ bụng.</p>
     </div>
 
@@ -337,6 +348,13 @@ function renderFindriscTool() {
           <input type="number" class="form-input" id="finWaist" data-calc-field="waistCm" min="40" max="180" value="${escapeHtml(c.waistCm)}">
         </div>
         <div class="form-field full">
+          <label class="form-label" for="finThresholdMode">Ngưỡng nhân trắc BMI &amp; Vòng eo</label>
+          <select class="form-select" id="finThresholdMode" data-findrisc-field="thresholdMode">
+            <option value="asian" ${(f.thresholdMode || "asian") === "asian" ? "selected" : ""}>Chuẩn Châu Á – Việt Nam (BMI ≥23, eo nam ≥90 cm — Khuyến nghị)</option>
+            <option value="european" ${f.thresholdMode === "european" ? "selected" : ""}>Thang gốc Phần Lan / Châu Âu (BMI ≥25, eo nam ≥94 cm)</option>
+          </select>
+        </div>
+        <div class="form-field full">
           <label class="form-label" for="finAct">Vận động thể chất ít nhất 30 phút mỗi ngày?</label>
           <select class="form-select" id="finAct" data-findrisc-field="activityDaily">
             <option value="yes" ${f.activityDaily === "yes" ? "selected" : ""}>Có (≥30 phút/ngày — 0 điểm)</option>
@@ -392,11 +410,14 @@ function renderFindriscReadoutInner(res) {
         <span class="calc-value">${res.score} / 26 điểm</span>
         <span class="badge ${res.badgeClass}">${escapeHtml(res.band)}</span>
       </div>
+      ${typeof renderFindriscGaugeSvg === "function" ? renderFindriscGaugeSvg(res.score) : ""}
       <p class="detail-p" style="margin:8px 0 4px;"><strong>Xác suất 10 năm:</strong> ${escapeHtml(res.tenYearRisk)}</p>
       <p class="calc-note" style="margin-top:4px;">${escapeHtml(res.advice)}</p>
-      ${(res.bmiNum >= 23 && res.bmiNum < 25) ? `
-        <p class="calc-note" style="color:#B54708;margin-top:6px;"><strong>Lưu ý người châu Á:</strong> Thang FINDRISC gốc tính điểm BMI từ 25, nhưng theo ADA/WHO người châu Á có BMI 23,0–24,9 hoặc WHtR ≥0,50 (hiện tại ${res.whtr}) đã có nguy cơ chuyển hóa tăng và nên xét nghiệm HbA1c từ tuổi 35.</p>
-      ` : ""}
+      ${res.isAsian ? `
+        <p class="calc-note" style="margin-top:6px;"><strong>Đang áp dụng hiệu chỉnh nhân trắc Châu Á:</strong> Điểm BMI tính từ ≥23 kg/m² và vòng eo nam từ ≥90 cm (nữ ≥80 cm) theo chuẩn WHO/ADA Châu Á để không bỏ sót nguy cơ chuyển hóa ở người Việt. Có thể chuyển về thang gốc Châu Âu ở ô phía trên để đối chiếu.</p>
+      ` : ((res.bmiNum >= 23 && res.bmiNum < 25) ? `
+        <p class="calc-note" style="color:var(--amber);margin-top:6px;"><strong>Lưu ý người châu Á:</strong> Thang FINDRISC gốc tính điểm BMI từ 25, nhưng theo ADA/WHO người châu Á có BMI 23,0–24,9 hoặc WHtR ≥0,50 (hiện tại ${res.whtr}) đã có nguy cơ chuyển hóa tăng và nên xét nghiệm HbA1c từ tuổi 35.</p>
+      ` : "")}
     </div>
 
     <table class="food-table" style="margin-top:14px;">
@@ -425,139 +446,145 @@ function renderFindriscReadoutInner(res) {
   `;
 }
 
-function renderInteractionChecker() {
-  const drugId = state.checker.drugId || "all";
-  const nutrientId = state.checker.nutrientId || "all";
-  const selectedDrug = drugId !== "all" ? findDrug(drugId) : null;
-  const selectedNutrient = nutrientId !== "all" ? findNutrient(nutrientId) : null;
-
-  let resultHtml = "";
-  if (selectedDrug && selectedNutrient) {
-    const directMatch = (selectedDrug.relatedNutrients || []).includes(selectedNutrient.id);
-    const sevClass = selectedDrug.severity === "Nghiêm trọng" ? "badge-red" : "badge-grade-b";
-    if (directMatch) {
-      resultHtml = `
-        <div class="red-flag-box" role="alert" style="margin-top:14px;">
-          <h3 class="red-flag-title">${ICONS.alertRed} Phát hiện tương tác lâm sàng cần lưu ý</h3>
-          <p class="detail-p"><strong>Cặp kiểm tra:</strong> ${escapeHtml(selectedDrug.name)} + ${escapeHtml(selectedNutrient.name)}</p>
-          <div class="row-meta-line" style="margin:6px 0 8px;">
-            <span class="badge ${sevClass}">Mức độ: ${escapeHtml(selectedDrug.severity)}</span>
-            ${evidenceBadgeHtml(selectedDrug.evidenceGrade)}
-          </div>
-          <p class="detail-p"><strong>Quy tắc uống cách giờ:</strong> ${escapeHtml(selectedDrug.spacingRule)}</p>
-          <p class="detail-p"><strong>Ghi chú từ hồ sơ dưỡng chất:</strong> ${escapeHtml(selectedNutrient.interactions)}</p>
-        </div>
-        <div class="crosslink-wrap" style="margin-top:12px;">
-          <button type="button" class="crosslink-btn" data-open-type="drug" data-open-id="${escapeHtml(selectedDrug.id)}">
-            ${ICONS.link}<span>Chi tiết ${escapeHtml(selectedDrug.name)}</span>
-          </button>
-          <button type="button" class="crosslink-btn" data-open-type="nutrient" data-open-id="${escapeHtml(selectedNutrient.id)}">
-            ${ICONS.link}<span>Chi tiết ${escapeHtml(selectedNutrient.name)}</span>
-          </button>
-        </div>
-      `;
-    } else {
-      // [FIX] Thay con số cứng "10 nhóm thuốc" bằng DRUG_INTERACTIONS.length (20 nhóm)
-      resultHtml = `
-        <div class="calc-result" style="margin-top:14px;">
-          <div class="calc-result-main">
-            <span class="badge badge-grade-a">Chưa ghi nhận tương tác trực tiếp</span>
-          </div>
-          <p class="calc-note" style="margin-top:8px;">Trong ma trận ${DRUG_INTERACTIONS.length} nhóm thuốc cốt lõi của ứng dụng, cặp <strong>${escapeHtml(selectedDrug.name)}</strong> và <strong>${escapeHtml(selectedNutrient.name)}</strong> chưa có cảnh báo tương tác trực tiếp nổi bật. Tuy nhiên, vẫn nên uống cách nhau tối thiểu 2 giờ nếu đang dùng nhiều viên bổ sung và đối chiếu thêm mục tương tác của từng hoạt chất bên dưới.</p>
-          <p class="calc-note" style="margin-top:6px;"><strong>Tương tác chung của ${escapeHtml(selectedNutrient.name)}:</strong> ${escapeHtml(selectedNutrient.interactions)}</p>
-        </div>
-        <div class="crosslink-wrap" style="margin-top:12px;">
-          <button type="button" class="crosslink-btn" data-open-type="drug" data-open-id="${escapeHtml(selectedDrug.id)}">
-            ${ICONS.link}<span>Xem đầy đủ ${escapeHtml(selectedDrug.name)}</span>
-          </button>
-          <button type="button" class="crosslink-btn" data-open-type="nutrient" data-open-id="${escapeHtml(selectedNutrient.id)}">
-            ${ICONS.link}<span>Xem đầy đủ ${escapeHtml(selectedNutrient.name)}</span>
-          </button>
-        </div>
-      `;
-    }
-  } else if (selectedDrug) {
-    const linkedNutrients = (selectedDrug.relatedNutrients || []).map(findNutrient).filter(Boolean);
-    resultHtml = `
-      <div class="caution-box" style="margin-top:14px;">
-        <h3 class="caution-title">Quy tắc uống cách giờ: ${escapeHtml(selectedDrug.name)}</h3>
-        <p class="detail-p">${escapeHtml(selectedDrug.spacingRule)}</p>
-        <p class="detail-p" style="margin-top:8px;"><strong>Cần tránh / thận trọng:</strong></p>
-        <ul class="detail-list">
-          ${selectedDrug.avoidList.map(x => `<li>${escapeHtml(x)}</li>`).join("")}
-        </ul>
-      </div>
-      <div class="section-header" style="margin-top:14px;">
-        <h3 class="section-title" style="font-size:15px;">Vi chất &amp; hoạt chất có tương tác (${linkedNutrients.length})</h3>
-      </div>
-      <div class="ios-group">
-        ${linkedNutrients.map(renderNutrientRow).join("")}
-      </div>
-      <div style="margin-top:12px;">
-        <button type="button" class="crosslink-btn" style="width:100%;justify-content:center;" data-open-type="drug" data-open-id="${escapeHtml(selectedDrug.id)}">
-          ${ICONS.link}<span>Mở hồ sơ tương tác đầy đủ của ${escapeHtml(selectedDrug.name)}</span>
-        </button>
-      </div>
-    `;
-  } else if (selectedNutrient) {
-    const linkedDrugs = (selectedNutrient.relatedDrugs || []).map(findDrug).filter(Boolean);
-    resultHtml = `
-      <div class="caution-box" style="margin-top:14px;">
-        <h3 class="caution-title">Tương tác đã ghi nhận của ${escapeHtml(selectedNutrient.name)}</h3>
-        <p class="detail-p">${escapeHtml(selectedNutrient.interactions)}</p>
-      </div>
-      ${linkedDrugs.length ? `
-        <div class="section-header" style="margin-top:14px;">
-          <h3 class="section-title" style="font-size:15px;">Nhóm thuốc tương tác trực tiếp (${linkedDrugs.length})</h3>
-        </div>
-        <div class="ios-group">
-          ${linkedDrugs.map(renderDrugRow).join("")}
-        </div>
-      ` : `
-        <p class="calc-note" style="margin-top:10px;">Không nằm trong danh sách cảnh báo trực tiếp của ${DRUG_INTERACTIONS.length} nhóm thuốc kê đơn cốt lõi; vẫn nên trao đổi với dược sĩ nếu đang điều trị bệnh mạn tính.</p>
-      `}
-    `;
-  } else {
-    resultHtml = `
-      <div class="section-header" style="margin-top:14px;">
-        <h3 class="section-title" style="font-size:15px;">Toàn bộ ${DRUG_INTERACTIONS.length} nhóm thuốc phổ biến tại Việt Nam</h3>
-      </div>
-      <div class="ios-group">
-        ${DRUG_INTERACTIONS.map(renderDrugRow).join("")}
-      </div>
-    `;
+function evaluateMultiInteractions(selectedDrugIds, selectedNutrientIds) {
+  const dSet = new Set(selectedDrugIds || []);
+  const nSet = new Set(selectedNutrientIds || []);
+  const ddAlerts = [];
+  if (typeof DRUG_DRUG_INTERACTIONS !== "undefined") {
+    DRUG_DRUG_INTERACTIONS.forEach(rule => {
+      if (rule.drugs.every(id => dSet.has(id))) {
+        ddAlerts.push(rule);
+      }
+    });
   }
+  const dnAlerts = [];
+  const spacingNotes = [];
+  selectedDrugIds.forEach(did => {
+    const dr = findDrug(did);
+    if (!dr) return;
+    if (dr.spacingRule) spacingNotes.push({ drug: dr.name, rule: dr.spacingRule });
+    const matchedNuts = (dr.relatedNutrients || []).filter(nid => nSet.size === 0 || nSet.has(nid));
+    if (matchedNuts.length) {
+      dnAlerts.push({
+        drug: dr,
+        nutrients: matchedNuts.map(findNutrient).filter(Boolean)
+      });
+    }
+  });
+  return { ddAlerts, dnAlerts, spacingNotes };
+}
+
+function renderInteractionChecker() {
+  const mc = state.multiChecker || { drugIds: [], nutrientIds: [] };
+  const selDrugs = mc.drugIds || [];
+  const selNuts = mc.nutrientIds || [];
+  const evalRes = evaluateMultiInteractions(selDrugs, selNuts);
+
+  const keyNutrients = ["calcium", "iron", "magnesium", "vitamin-k2", "vitamin-d3", "vitamin-b12", "potassium", "zinc", "omega3", "vitamin-b9"]
+    .map(findNutrient).filter(Boolean);
+
+  const avoidAlerts = evalRes.ddAlerts.filter(a => a.severity === "avoid");
+  const monitorAlerts = evalRes.ddAlerts.filter(a => a.severity === "monitor");
+  const spacingAlerts = evalRes.ddAlerts.filter(a => a.severity === "spacing");
 
   return `
     <div class="calc-block">
-      <h2 class="calc-title">Bộ lọc kiểm tra tương tác Thuốc ↔ Vi chất</h2>
-      <p class="calc-desc">Chọn nhóm thuốc kê đơn và/hoặc vi chất, thực phẩm bổ sung để kiểm tra nhanh nguy cơ tương tác và quy tắc uống cách giờ (FDA/NIH).</p>
-      <div class="form-grid">
-        <div class="form-field full">
-          <label class="form-label" for="checkDrugSelect">1. Nhóm thuốc đang dùng</label>
-          <select class="form-select" id="checkDrugSelect" data-checker-field="drugId">
-            <option value="all" ${drugId === "all" ? "selected" : ""}>Tất cả (${DRUG_INTERACTIONS.length} nhóm thuốc)</option>
-            ${DRUG_INTERACTIONS.map(dr => `
-              <option value="${escapeHtml(dr.id)}" ${drugId === dr.id ? "selected" : ""}>${escapeHtml(dr.name)}</option>
-            `).join("")}
-          </select>
-        </div>
-        <div class="form-field full">
-          <label class="form-label" for="checkNutrientSelect">2. Vi chất / Bổ trợ cần kiểm tra</label>
-          <select class="form-select" id="checkNutrientSelect" data-checker-field="nutrientId">
-            <option value="all" ${nutrientId === "all" ? "selected" : ""}>Tất cả (${NUTRIENTS.length} dưỡng chất &amp; hoạt chất)</option>
-            ${NUTRIENTS.map(n => `
-              <option value="${escapeHtml(n.id)}" ${nutrientId === n.id ? "selected" : ""}>${escapeHtml(n.name)}</option>
-            `).join("")}
-          </select>
-        </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 class="calc-title" style="margin:0;">Kiểm tra Tương tác Đa thuốc &amp; Vi chất</h2>
+        ${(selDrugs.length || selNuts.length) ? `<button type="button" class="action-btn" id="clearMultiCheckerBtn" style="min-height:36px;padding:0 10px;">Xóa chọn</button>` : ""}
       </div>
-      ${resultHtml}
+      <p class="calc-desc" style="margin-top:6px;">Tích chọn đồng thời <strong>2–5 nhóm thuốc</strong> và <strong>vi chất</strong> đang uống để quét tự động tương tác <strong>Thuốc × Thuốc</strong> (như Triple Whammy, Warfarin + NSAID, Statin + Macrolide) và <strong>Thuốc × Vi chất</strong>.</p>
+
+      <p class="form-label" style="margin:10px 0 6px;">1. Chọn các nhóm thuốc đang dùng (${selDrugs.length} đã chọn):</p>
+      <div class="multi-chip-wrap">
+        ${DRUG_INTERACTIONS.map(dr => {
+          const active = selDrugs.includes(dr.id);
+          return `<button type="button" class="chip-btn ${active ? "active" : ""}" data-multi-drug-id="${escapeHtml(dr.id)}">${active ? "✓ " : ""}${escapeHtml(dr.name.split("(")[0].trim())}</button>`;
+        }).join("")}
+      </div>
+
+      <p class="form-label" style="margin:12px 0 6px;">2. Chọn vi chất / thực phẩm bổ sung kèm theo (${selNuts.length} đã chọn):</p>
+      <div class="multi-chip-wrap">
+        ${keyNutrients.map(n => {
+          const active = selNuts.includes(n.id);
+          return `<button type="button" class="chip-btn ${active ? "active" : ""}" data-multi-nutrient-id="${escapeHtml(n.id)}">${active ? "✓ " : ""}${escapeHtml(n.name.split("(")[0].trim())}</button>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <div class="calc-block" id="multiCheckerReadout">
+      <h3 class="calc-title">Kết quả quét đơn thuốc (${selDrugs.length} thuốc · ${selNuts.length} vi chất)</h3>
+      ${selDrugs.length === 0 ? `
+        <p class="calc-note">Hãy chọn ít nhất 1–2 nhóm thuốc ở trên để bắt đầu kiểm tra tương tác.</p>
+      ` : `
+        ${avoidAlerts.length ? `
+          <div class="red-flag-box" role="alert">
+            <h4 class="red-flag-title">${ICONS.alertRed} TRÁNH PHỐI HỢP / NGUY CƠ CAO (${avoidAlerts.length})</h4>
+            ${avoidAlerts.map(a => `
+              <div style="margin-bottom:10px;">
+                <p class="detail-p" style="margin:0;font-weight:700;">${escapeHtml(a.title)}</p>
+                <p class="detail-p" style="margin:3px 0 0;">${escapeHtml(a.detail)}</p>
+                <p class="detail-p" style="margin:3px 0 0;"><strong>Khuyến nghị:</strong> ${escapeHtml(a.action)}</p>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        ${monitorAlerts.length ? `
+          <div class="caution-box" style="margin-top:10px;">
+            <h4 class="caution-title">CẦN THEO DÕI SÁT / HỎI BÁC SĨ (${monitorAlerts.length})</h4>
+            ${monitorAlerts.map(a => `
+              <div style="margin-bottom:8px;">
+                <p class="detail-p" style="margin:0;font-weight:700;">${escapeHtml(a.title)}</p>
+                <p class="detail-p" style="margin:2px 0 0;">${escapeHtml(a.detail)} <strong>→</strong> ${escapeHtml(a.action)}</p>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        ${spacingAlerts.length ? `
+          <div class="info-callout" style="margin-top:10px;">
+            <p class="detail-p" style="margin:0 0 4px;"><strong>Uống giãn cách giờ (${spacingAlerts.length}):</strong></p>
+            ${spacingAlerts.map(a => `<p class="detail-p" style="margin:0;">• <strong>${escapeHtml(a.title)}:</strong> ${escapeHtml(a.action)}</p>`).join("")}
+          </div>
+        ` : ""}
+
+        ${(selDrugs.length >= 2 && !evalRes.ddAlerts.length) ? `
+          <div class="info-callout">
+            <p class="detail-p" style="margin:0;">Không phát hiện cặp tương tác Thuốc × Thuốc nghiêm trọng trong bộ 16 cặp kinh điển giữa các nhóm đã chọn. Vẫn cần tuân thủ quy tắc giãn cách giờ uống bên dưới và hỏi dược sĩ nếu có thêm thuốc khác.</p>
+          </div>
+        ` : ""}
+
+        ${evalRes.dnAlerts.length ? `
+          <div style="margin-top:12px;">
+            <h4 class="detail-block-title">Tương tác Thuốc × Vi chất &amp; Nguy cơ hao hụt</h4>
+            ${evalRes.dnAlerts.map(item => `
+              <div class="calc-result" style="margin-bottom:8px;">
+                <p class="detail-p" style="margin:0;font-weight:700;">${escapeHtml(item.drug.name)}</p>
+                <p class="calc-note" style="margin-top:4px;"><strong>Vi chất liên quan:</strong> ${item.nutrients.map(n => escapeHtml(n.name)).join(", ")}</p>
+                <ul class="detail-list" style="margin-top:4px;">
+                  ${(item.drug.interactions || []).slice(0, 2).map(ix => `<li>${escapeHtml(ix)}</li>`).join("")}
+                </ul>
+                <button type="button" class="crosslink-btn" style="margin-top:6px;" data-open-type="drug" data-open-id="${escapeHtml(item.drug.id)}">${ICONS.link}<span>Xem chuyên khảo thuốc</span></button>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        ${evalRes.spacingNotes.length ? `
+          <div class="tldr-card" style="margin-top:12px;">
+            <h4 class="tldr-title">Gợi ý quy tắc giãn cách giờ uống (Sáng đói · Sau ăn · Tối)</h4>
+            <ul class="tldr-list">
+              ${evalRes.spacingNotes.map(s => `<li><strong>${escapeHtml(s.drug.split("(")[0].trim())}:</strong> ${escapeHtml(s.rule)}</li>`).join("")}
+            </ul>
+          </div>
+        ` : ""}
+      `}
+      <p class="calc-note" style="margin-top:10px;">Nguồn: BNF, FDA Drug Interactions, NIH ODS &amp; KDIGO 2024. Công cụ hỗ trợ sàng lọc nhanh, không thay thế tư vấn dược sĩ lâm sàng hoặc bác sĩ kê đơn.</p>
     </div>
   `;
 }
 
-// [FIX] An toàn lâm sàng: KHÔNG tự gán ngầm 14 kg khi người dùng xóa trống cân nặng hoặc nhập <3 kg
 function computeFeverDose() {
   const f = state.fever;
   const wRaw = parseFiniteNumber(f.weightKg);
@@ -878,13 +905,39 @@ function computeHbpm() {
   };
 }
 
+
+function buildHbpmTextFromVitalsLog() {
+  const bpList = (state.vitalsLog || []).filter(x => x.type === "bp" && x.sys && x.dia);
+  if (!bpList.length) return { ok: false, text: "", days: 0, readings: 0 };
+  const byDay = new Map();
+  // vitalsLog is newest-first; iterate chronologically (oldest -> newest) for HBPM Day 1..N
+  bpList.slice().reverse().forEach(entry => {
+    const d = new Date(entry.ts);
+    const key = Number.isNaN(d.getTime())
+      ? "unknown"
+      : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    if (!byDay.has(key)) byDay.set(key, []);
+    byDay.get(key).push(`${entry.sys}/${entry.dia}`);
+  });
+  const recentDays = Array.from(byDay.values()).slice(-7);
+  const text = recentDays.map(pairs => pairs.join(", ")).join("\n");
+  const readings = recentDays.reduce((acc, arr) => acc + arr.length, 0);
+  return { ok: true, text, days: recentDays.length, readings };
+}
+
 function renderHbpmTool() {
   const h = state.hbpm;
   const res = computeHbpm();
+  const bpCount = (state.vitalsLog || []).filter(x => x.type === "bp").length;
   return `
     <div class="calc-block">
       <h2 class="calc-title">Trung bình Huyết áp tại nhà 7 ngày (Chuẩn AHA / ESC)</h2>
       <p class="calc-desc">Nhập mỗi ngày 1 dòng theo định dạng <strong>Tâm thu/Tâm trương</strong> (ví dụ: <code>132/82, 128/80</code> cho Sáng và Tối). Theo chuẩn AHA/ESC, cần đo tối thiểu 3 ngày (lý tưởng 7 ngày) và bỏ số liệu Ngày 1.</p>
+      <div style="margin-bottom:12px;">
+        <button type="button" class="action-btn ${bpCount ? "primary" : ""}" id="loadHbpmFromVitalsBtn" style="width:100%;">
+          ${bpCount ? `Nạp tự động từ Nhật ký chỉ số (${bpCount} lần đo HA)` : "Nạp từ Nhật ký chỉ số (chưa có dữ liệu HA)"}
+        </button>
+      </div>
       <div class="form-grid">
         <div class="form-field" style="grid-column: 1 / -1;">
           <label class="form-label" for="hbpmText">Nhật ký huyết áp (mỗi dòng 1 ngày)</label>
@@ -921,6 +974,7 @@ function renderHbpmReadoutInner(r) {
         <span class="calc-value">${r.avgSys}/${r.avgDia} mmHg</span>
         <span class="badge ${r.badgeClass}">${escapeHtml(r.category)}</span>
       </div>
+      ${typeof renderHbpmGaugeSvg === "function" ? renderHbpmGaugeSvg(r.avgSys) : ""}
       <div class="calc-subgrid">
         <div>
           <span class="calc-sub-label">Số lần đo tính trung bình</span>
@@ -1070,6 +1124,7 @@ function renderEgfrReadoutInner(r) {
           <span class="calc-sub-val">Cần lặp lại ≥3 tháng + uACR</span>
         </div>
       </div>
+      ${typeof renderKdigoHeatmapSvg === "function" ? renderKdigoHeatmapSvg(r.egfr) : ""}
       <p class="calc-note">${escapeHtml(r.note)}</p>
     </div>
     <div class="caution-box" style="margin-top:12px;">

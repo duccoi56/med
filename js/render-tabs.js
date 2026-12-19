@@ -74,6 +74,14 @@ function renderOverviewTab() {
   const featuredTips = ["first-aid-stroke-befast", "first-aid-fever-dengue", "morning-sunlight"].map(findTip).filter(Boolean);
 
   return `
+    <button type="button" class="emergency-banner-card" data-open-emergency="1" aria-label="Mở chế độ Khẩn cấp 115 và Hạ sốt nhanh">
+      <div>
+        <div class="emergency-banner-title">Khẩn cấp 115 &amp; Hạ sốt nhanh (1 chạm)</div>
+        <div class="emergency-banner-sub">Gọi 115, 6 phác đồ sinh tử (BE-FAST, CPR, hóc dị vật, co giật) &amp; tính liều hạ sốt ngay</div>
+      </div>
+      <span style="flex-shrink:0;color:var(--red);">${ICONS.chevronRight}</span>
+    </button>
+
     <div class="disclaimer-strip">
       <div class="disclaimer-row">
         <span class="disclaimer-icon">${ICONS.shield}</span>
@@ -233,7 +241,7 @@ function renderDiseasesTab() {
   return `
     <div class="chip-scroller" role="group" aria-label="Lọc theo hệ cơ quan">
       ${DISEASE_SYSTEMS.map(sys => `
-        <button type="button" class="chip-btn ${state.diseaseSystem === sys ? "active" : ""}" data-filter-disease-sys="${escapeHtml(sys)}">${escapeHtml(sys)}</button>
+        <button type="button" class="chip-btn ${state.diseaseSystem === sys ? "active" : ""}" data-filter-disease-sys="${escapeHtml(sys)}">${typeof getSystemIconSvg === "function" ? getSystemIconSvg(sys) : ""}<span>${escapeHtml(sys)}</span></button>
       `).join("")}
     </div>
     <div class="segmented" role="group" aria-label="Lọc theo độ phổ biến">
@@ -256,13 +264,27 @@ function renderDiseasesTab() {
 }
 
 function renderBackupRestoreBlock() {
+  const lastTs = typeof getLastBackupAt === "function" ? getLastBackupAt() : 0;
+  const vitalsCount = (state.vitalsLog || []).length;
+  const daysSinceBackup = lastTs ? Math.floor((Date.now() - lastTs) / 86400000) : 999;
+  const needsReminder = vitalsCount > 10 && (!lastTs || daysSinceBackup >= 7);
+  const lastBackupText = lastTs && typeof formatVitalDateTime === "function"
+    ? `Sao lưu gần nhất: ${formatVitalDateTime(lastTs)}`
+    : "Chưa sao lưu lần nào trên thiết bị này";
+
   return `
     <div class="section-header" style="margin-top:22px;">
-      <h2 class="section-title">Sao lưu &amp; Khôi phục (JSON)</h2>
-      <span class="section-count">${totalBookmarks()} mục</span>
+      <h2 class="section-title">Sao lưu &amp; Khôi phục Toàn bộ (v2)</h2>
+      <span class="section-count">${totalBookmarks()} lưu · ${vitalsCount} chỉ số</span>
     </div>
     <div class="calc-block" style="margin-top:0;">
-      <p class="calc-desc" style="margin-bottom:12px;">Xuất danh sách Đã lưu ra tệp JSON để chuyển sang iPhone mới hoặc khôi phục khi xóa bộ nhớ Safari. Dữ liệu chỉ lưu cục bộ trên máy của bạn.</p>
+      <p class="calc-desc" style="margin-bottom:8px;">Xuất 1 tệp JSON duy nhất gom đủ <strong>Đã lưu, Hồ sơ cá nhân, Nhật ký chỉ số (${vitalsCount}), Phiếu đi khám, Lịch sử đọc và Cài đặt hiển thị</strong> để không mất dữ liệu khi đổi iPhone hoặc dọn bộ nhớ Safari. Tương thích ngược với tệp sao lưu v1 cũ.</p>
+      <p class="history-count-text" style="margin:0 0 10px;">${escapeHtml(lastBackupText)}</p>
+      ${needsReminder ? `
+        <div class="caution-box" style="margin-bottom:10px;">
+          <p class="detail-p" style="margin:0;">Bạn đang có <strong>${vitalsCount} bản ghi Nhật ký chỉ số</strong> chưa sao lưu gần đây — nên tải tệp JSON để tránh mất dữ liệu khi Safari dọn bộ nhớ.</p>
+        </div>
+      ` : ""}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <button type="button" class="action-btn primary" id="exportJsonFileBtn">Tải file .json</button>
         <button type="button" class="action-btn" id="copyJsonBtn">Sao chép JSON</button>
@@ -272,8 +294,8 @@ function renderBackupRestoreBlock() {
       <input type="file" id="importJsonFileInput" accept="application/json,.json" style="display:none;">
       ${state.showImportBox ? `
         <div style="margin-top:12px;">
-          <label class="form-label" for="pasteJsonArea" style="display:block;margin-bottom:6px;">Dán nội dung JSON sao lưu vào đây:</label>
-          <textarea id="pasteJsonArea" rows="4" style="width:100%;padding:10px 12px;border:0.5px solid #D1D5DB;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;color:#111827;background:#F9FAFB;resize:vertical;" placeholder='{"bookmarks":{"disease":[],"nutrient":[],"tip":[],"drug":[]}}'></textarea>
+          <label class="form-label" for="pasteJsonArea" style="display:block;margin-bottom:6px;">Dán nội dung JSON sao lưu (v1 hoặc v2) vào đây:</label>
+          <textarea id="pasteJsonArea" rows="4" style="width:100%;padding:10px 12px;border:0.5px solid var(--border-hairline);border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;color:var(--text-primary);background:var(--bg-subtle);resize:vertical;" placeholder='{"schemaVersion":2,"bookmarks":{...},"vitalsLog":[...]}'></textarea>
           <button type="button" class="action-btn primary" id="applyPasteJsonBtn" style="width:100%;margin-top:8px;">Khôi phục từ mã JSON</button>
         </div>
       ` : ""}
@@ -281,13 +303,26 @@ function renderBackupRestoreBlock() {
   `;
 }
 
-function buildBookmarksBackupJson() {
+function buildFullBackupJson() {
   return JSON.stringify({
     app: "Y Khoa Thực Chứng",
-    schemaVersion: 1,
+    appVersion: typeof APP_CLIENT_VERSION !== "undefined" ? APP_CLIENT_VERSION : "2.15.0",
+    schemaVersion: 2,
     exportedAt: new Date().toISOString(),
-    bookmarks: state.bookmarks
+    bookmarks: state.bookmarks,
+    profile: state.profile,
+    vitalsLog: state.vitalsLog || [],
+    previsit: state.previsit || {},
+    readingHistory: state.readingHistory || [],
+    prefs: state.prefs || { theme: "system", fontScale: "md" },
+    recentSearches: state.recentSearches || [],
+    medCabinet: state.medCabinet || []
   }, null, 2);
+}
+
+function buildBookmarksBackupJson() {
+  if (typeof setLastBackupAt === "function") setLastBackupAt(Date.now());
+  return buildFullBackupJson();
 }
 
 function downloadBookmarksJson() {
@@ -298,67 +333,290 @@ function downloadBookmarksJson() {
     const a = document.createElement("a");
     const dateTag = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `ykhoa-thuc-chung-backup-${dateTag}.json`;
+    a.download = `ykhoa-thuc-chung-backup-v2-${dateTag}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast("Đã xuất tệp sao lưu JSON");
+    renderMain();
+    showToast("Đã xuất tệp sao lưu toàn diện (v2)");
   } catch (e) {
     showToast("Không thể tải tệp — hãy dùng Sao chép JSON");
   }
 }
 
-// [FIX] Kiểm tra chặt cấu trúc plain-object & có ít nhất 1 khóa mảng hợp lệ trước khi hợp nhất
+// Khôi phục dữ liệu hỗ trợ cả schemaVersion: 2 (toàn diện) và schemaVersion: 1 (tương thích ngược)
 function importBookmarksFromText(rawText) {
   try {
     const parsed = JSON.parse(String(rawText || "").trim());
-    const bm = parsed && typeof parsed === "object" && !Array.isArray(parsed) && parsed.bookmarks
-      ? parsed.bookmarks
-      : parsed;
-    if (!bm || typeof bm !== "object" || Array.isArray(bm)) {
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       showToast("Định dạng JSON không hợp lệ");
       return;
     }
-    const hasRecognizedKey = ["disease", "nutrient", "tip", "drug"].some(k => Array.isArray(bm[k]));
-    if (!hasRecognizedKey) {
-      showToast("JSON không chứa danh sách mục đã lưu hợp lệ");
+
+    const bm = parsed.bookmarks && typeof parsed.bookmarks === "object" && !Array.isArray(parsed.bookmarks)
+      ? parsed.bookmarks
+      : parsed;
+    const hasRecognizedBm = bm && ["disease", "nutrient", "tip", "drug"].some(k => Array.isArray(bm[k]));
+    const hasV2Payload = Number(parsed.schemaVersion) >= 2 && (
+      Array.isArray(parsed.vitalsLog) ||
+      Array.isArray(parsed.medCabinet) ||
+      (parsed.profile && typeof parsed.profile === "object") ||
+      (parsed.previsit && typeof parsed.previsit === "object")
+    );
+
+    if (!hasRecognizedBm && !hasV2Payload) {
+      showToast("JSON không chứa dữ liệu sao lưu hợp lệ");
       return;
     }
 
-    const validD = new Set(DISEASES.map(x => x.id));
-    const validN = new Set(NUTRIENTS.map(x => x.id));
-    const validT = new Set(TIPS.map(x => x.id));
-    const validDr = new Set(DRUG_INTERACTIONS.map(x => x.id));
+    let totalBmAdded = 0;
+    if (hasRecognizedBm) {
+      const validD = new Set(DISEASES.map(x => x.id));
+      const validN = new Set(NUTRIENTS.map(x => x.id));
+      const validT = new Set(TIPS.map(x => x.id));
+      const validDr = new Set(DRUG_INTERACTIONS.map(x => x.id));
 
-    const mergeUnique = (existing, incoming, validSet) => {
-      const set = new Set(existing);
-      let added = 0;
-      if (Array.isArray(incoming)) {
-        incoming.forEach(id => {
-          if (typeof id === "string" && validSet.has(id) && !set.has(id)) {
-            set.add(id);
-            added++;
-          }
-        });
+      const mergeUnique = (existing, incoming, validSet) => {
+        const set = new Set(existing);
+        let added = 0;
+        if (Array.isArray(incoming)) {
+          incoming.forEach(id => {
+            if (typeof id === "string" && validSet.has(id) && !set.has(id)) {
+              set.add(id);
+              added++;
+            }
+          });
+        }
+        return { list: Array.from(set), added };
+      };
+
+      const rD = mergeUnique(state.bookmarks.disease, bm.disease, validD);
+      const rN = mergeUnique(state.bookmarks.nutrient, bm.nutrient, validN);
+      const rT = mergeUnique(state.bookmarks.tip, bm.tip, validT);
+      const rDr = mergeUnique(state.bookmarks.drug, bm.drug, validDr);
+      state.bookmarks = { disease: rD.list, nutrient: rN.list, tip: rT.list, drug: rDr.list };
+      saveBookmarks();
+      totalBmAdded = rD.added + rN.added + rT.added + rDr.added;
+    }
+
+    let vitalsAdded = 0;
+    let restoredSections = [];
+
+    if (Number(parsed.schemaVersion) >= 2) {
+      // 1. Hồ sơ nhanh
+      if (parsed.profile && typeof parsed.profile === "object" && parsed.profile.saved) {
+        const p = parsed.profile;
+        state.profile = {
+          saved: true,
+          sex: p.sex === "male" ? "male" : "female",
+          age: Math.min(110, Math.max(1, Math.round(Number(p.age) || 35))),
+          heightCm: Math.min(230, Math.max(80, Math.round(Number(p.heightCm) || 162))),
+          weightKg: Math.min(250, Math.max(15, Number((Number(p.weightKg) || 56).toFixed(1))))
+        };
+        try { localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(state.profile)); } catch (e) {}
+        if (typeof applyProfileToState === "function") applyProfileToState(state.profile);
+        restoredSections.push("Hồ sơ");
       }
-      return { list: Array.from(set), added };
-    };
 
-    const rD = mergeUnique(state.bookmarks.disease, bm.disease, validD);
-    const rN = mergeUnique(state.bookmarks.nutrient, bm.nutrient, validN);
-    const rT = mergeUnique(state.bookmarks.tip, bm.tip, validT);
-    const rDr = mergeUnique(state.bookmarks.drug, bm.drug, validDr);
+      // 2. Nhật ký chỉ số (hợp nhất chống trùng theo id hoặc ts+type)
+      if (Array.isArray(parsed.vitalsLog) && parsed.vitalsLog.length) {
+        const existingKeys = new Set((state.vitalsLog || []).map(x => `${x.type}:${x.ts}`));
+        parsed.vitalsLog.forEach(x => {
+          if (!x || typeof x !== "object" || !["bp", "glucose", "weight"].includes(x.type)) return;
+          const ts = Number.isFinite(Number(x.ts)) ? Number(x.ts) : Date.now();
+          const key = `${x.type}:${ts}`;
+          if (existingKeys.has(key)) return;
+          if (x.type === "bp" && !(Number(x.sys) > 0 && Number(x.dia) > 0)) return;
+          if (x.type !== "bp" && !(Number(x.val) > 0)) return;
+          existingKeys.add(key);
+          state.vitalsLog.push({
+            id: x.id || `v_${ts}_${Math.random().toString(36).slice(2, 6)}`,
+            type: x.type,
+            ts,
+            sys: x.type === "bp" ? Number(x.sys) : undefined,
+            dia: x.type === "bp" ? Number(x.dia) : undefined,
+            pulse: x.type === "bp" && Number.isFinite(Number(x.pulse)) ? Number(x.pulse) : 0,
+            val: x.type !== "bp" ? Number(x.val) : undefined,
+            timing: x.timing
+          });
+          vitalsAdded++;
+        });
+        state.vitalsLog.sort((a, b) => b.ts - a.ts);
+        if (typeof MAX_VITAL_ENTRIES !== "undefined" && state.vitalsLog.length > MAX_VITAL_ENTRIES) {
+          state.vitalsLog.length = MAX_VITAL_ENTRIES;
+        }
+        if (typeof saveVitalsLog === "function") saveVitalsLog();
+        if (vitalsAdded > 0) restoredSections.push(`${vitalsAdded} chỉ số`);
+      }
 
-    state.bookmarks = { disease: rD.list, nutrient: rN.list, tip: rT.list, drug: rDr.list };
-    saveBookmarks();
+      // 3. Phiếu đi khám
+      if (parsed.previsit && typeof parsed.previsit === "object") {
+        const pv = parsed.previsit;
+        const hasPvData = Boolean(
+          pv.diseaseId ||
+          (Array.isArray(pv.checkedSymptoms) && pv.checkedSymptoms.length) ||
+          (typeof pv.customSymptoms === "string" && pv.customSymptoms.trim()) ||
+          (typeof pv.medsText === "string" && pv.medsText.trim()) ||
+          (Array.isArray(pv.checkedQuestions) && pv.checkedQuestions.length) ||
+          (typeof pv.customQuestion === "string" && pv.customQuestion.trim())
+        );
+        if (hasPvData) {
+        state.previsit = {
+          diseaseId: String(pv.diseaseId || ""),
+          checkedSymptoms: Array.isArray(pv.checkedSymptoms) ? pv.checkedSymptoms : [],
+          customSymptoms: String(pv.customSymptoms || ""),
+          medsText: String(pv.medsText || ""),
+          checkedQuestions: Array.isArray(pv.checkedQuestions) ? pv.checkedQuestions : [],
+          customQuestion: String(pv.customQuestion || "")
+        };
+        if (typeof savePrevisitDraft === "function") savePrevisitDraft();
+        restoredSections.push("Phiếu khám");
+        }
+      }
+
+      // 4. Lịch sử đọc
+      if (Array.isArray(parsed.readingHistory) && parsed.readingHistory.length) {
+        state.readingHistory = sanitizeReadingHistory([...(parsed.readingHistory || []), ...(state.readingHistory || [])]);
+        saveReadingHistory();
+      }
+
+      // 5. Cài đặt hiển thị
+      if (parsed.prefs && typeof parsed.prefs === "object") {
+        if (["system", "light", "dark"].includes(parsed.prefs.theme)) state.prefs.theme = parsed.prefs.theme;
+        if (["sm", "md", "lg", "xl"].includes(parsed.prefs.fontScale)) state.prefs.fontScale = parsed.prefs.fontScale;
+        saveDisplayPrefs();
+        applyDisplayPrefs();
+      }
+
+      // 6. Từ khóa tìm gần đây
+      if (Array.isArray(parsed.recentSearches)) {
+        state.recentSearches = parsed.recentSearches.filter(x => typeof x === "string" && x.trim()).slice(0, MAX_RECENT_SEARCHES);
+        saveRecentSearches();
+      }
+
+      // 7. Tủ thuốc gia đình
+      if (Array.isArray(parsed.medCabinet) && parsed.medCabinet.length) {
+        const existingNames = new Set((state.medCabinet || []).map(x => `${x.name}|${x.expiryDate || ""}`));
+        parsed.medCabinet.forEach(m => {
+          if (!m || typeof m.name !== "string" || !m.name.trim()) return;
+          const k = `${m.name.trim()}|${m.expiryDate || ""}`;
+          if (existingNames.has(k)) return;
+          existingNames.add(k);
+          if (!Array.isArray(state.medCabinet)) state.medCabinet = [];
+          state.medCabinet.push({
+            id: m.id || `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            name: m.name.trim(),
+            note: String(m.note || "").trim(),
+            expiryDate: String(m.expiryDate || "").trim()
+          });
+        });
+        if (Array.isArray(state.medCabinet) && state.medCabinet.length > 60) {
+          state.medCabinet = state.medCabinet.slice(0, 60);
+        }
+        if (typeof saveMedCabinet === "function") saveMedCabinet();
+        restoredSections.push("Tủ thuốc");
+      }
+    }
+
     state.showImportBox = false;
     renderMain();
-    const totalAdded = rD.added + rN.added + rT.added + rDr.added;
-    showToast(totalAdded > 0 ? `Đã khôi phục thêm ${totalAdded} mục` : "Danh sách đã đồng bộ (0 mục mới)");
+    const parts = [];
+    if (totalBmAdded > 0) parts.push(`${totalBmAdded} mục lưu`);
+    if (restoredSections.length) parts.push(restoredSections.join(", "));
+    showToast(parts.length ? `Đã khôi phục: ${parts.join(" · ")}` : "Dữ liệu đã đồng bộ (0 mục mới)");
   } catch (e) {
     showToast("Lỗi đọc JSON — kiểm tra lại nội dung tệp");
   }
+}
+
+
+function renderOtcSafetyMatrix() {
+  if (typeof OTC_SAFETY_GROUPS === "undefined" || typeof OTC_SAFETY_MATRIX === "undefined") return "";
+  const activeGroup = state.otcGroup || "children";
+  const levelMeta = {
+    safe: { cls: "badge-grade-a", label: "Ưu tiên / An toàn" },
+    caution: { cls: "badge-grade-b", label: "Thận trọng" },
+    avoid: { cls: "badge-red", label: "Tránh / Cấm tự dùng" }
+  };
+  return `
+    <div class="section-header" style="margin-top:20px;">
+      <h2 class="section-title">Ma trận an toàn thuốc OTC theo đối tượng</h2>
+      <span class="section-count">${OTC_SAFETY_MATRIX.length} nhóm</span>
+    </div>
+    <div class="chip-scroller" role="group" aria-label="Chọn đối tượng nhạy cảm">
+      ${OTC_SAFETY_GROUPS.map(g => `
+        <button type="button" class="chip-btn ${activeGroup === g.id ? "active" : ""}" data-filter-otc-group="${escapeHtml(g.id)}">${escapeHtml(g.label)}</button>
+      `).join("")}
+    </div>
+    <div class="otc-card-list">
+      ${OTC_SAFETY_MATRIX.map(item => {
+        const info = item.groups[activeGroup] || { level: "caution", text: "" };
+        const meta = levelMeta[info.level] || levelMeta.caution;
+        return `
+          <div class="otc-card otc-level-${escapeHtml(info.level)}">
+            <div class="otc-card-head">
+              <div>
+                <p class="row-title" style="margin:0;">${escapeHtml(item.name)}</p>
+                <p class="row-sub" style="margin:2px 0 0;">${escapeHtml(item.use)}</p>
+              </div>
+              <span class="badge ${meta.cls}" style="flex-shrink:0;">${escapeHtml(meta.label)}</span>
+            </div>
+            <p class="detail-p" style="margin:8px 0 0;">${escapeHtml(info.text)}</p>
+            ${item.relatedDrugId ? `
+              <div style="margin-top:8px;">
+                <button type="button" class="crosslink-btn" data-open-type="drug" data-open-id="${escapeHtml(item.relatedDrugId)}">${ICONS.link}<span>Xem chi tiết tương tác</span></button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+function renderLabRow(lab) {
+  return `
+    <button type="button" class="lab-card" data-open-type="lab" data-open-id="${escapeHtml(lab.id)}">
+      <div class="lab-card-head">
+        <div>
+          <span class="lab-short-badge">${escapeHtml(lab.shortName)}</span>
+          <span class="lab-card-title">${escapeHtml(lab.name)}</span>
+        </div>
+        <span style="color:var(--text-tertiary);flex-shrink:0;">${ICONS.chevronRight}</span>
+      </div>
+      <div class="lab-ref-line tabular"><strong>Tham chiếu:</strong> ${escapeHtml(lab.refRange)}</div>
+      <div class="lab-sub-line">${escapeHtml(lab.highMeaning)}</div>
+    </button>
+  `;
+}
+
+function renderLabsView() {
+  if (typeof LAB_GROUPS === "undefined" || typeof LAB_TESTS === "undefined") return "";
+  const grp = state.labGroup || "Tất cả";
+  const filtered = LAB_TESTS.filter(l => grp === "Tất cả" || l.group === grp);
+  return `
+    <div class="disclaimer-strip" style="margin-bottom:12px;">
+      <div class="disclaimer-row">
+        <span class="disclaimer-icon">${ICONS.shield}</span>
+        <p class="disclaimer-text">
+          <strong>Sổ tay đọc xét nghiệm:</strong> Khoảng tham chiếu có thể chênh lệch nhẹ theo từng phòng xét nghiệm. Chạm vào từng chỉ số để xem ý nghĩa tăng/giảm, lỗi chuẩn bị mẫu và ngưỡng cần khám ngay.
+        </p>
+      </div>
+    </div>
+    <div class="chip-scroller" role="group" aria-label="Lọc theo nhóm xét nghiệm">
+      ${LAB_GROUPS.map(g => `
+        <button type="button" class="chip-btn ${grp === g ? "active" : ""}" data-filter-lab-group="${escapeHtml(g)}">${escapeHtml(g)}</button>
+      `).join("")}
+    </div>
+    <div class="section-header">
+      <h2 class="section-title">${escapeHtml(grp === "Tất cả" ? "Chỉ số xét nghiệm thường gặp" : grp)}</h2>
+      <span class="section-count">${filtered.length} chỉ số</span>
+    </div>
+    <div class="lab-card-list">
+      ${filtered.map(renderLabRow).join("")}
+    </div>
+  `;
 }
 
 function renderDrugRow(dr) {
@@ -405,6 +663,7 @@ function renderNutrientsTab() {
       <div class="ios-group">
         ${DRUG_INTERACTIONS.map(renderDrugRow).join("")}
       </div>
+      ${renderOtcSafetyMatrix()}
     `;
   }
 
@@ -443,10 +702,11 @@ function renderNutrientsTab() {
 function renderTipsTab() {
   const sub = state.tipSubView;
   const headerSwitch = `
-    <div class="segmented" role="tablist" aria-label="Chọn giao thức, lịch tầm soát hoặc công cụ tính">
-      <button type="button" class="segment-btn ${sub === "protocols" ? "active" : ""}" data-tip-subview="protocols" role="tab" aria-selected="${sub === "protocols"}">Giao thức (${TIPS.length})</button>
-      <button type="button" class="segment-btn ${sub === "screening" ? "active" : ""}" data-tip-subview="screening" role="tab" aria-selected="${sub === "screening"}">Lịch tầm soát</button>
-      <button type="button" class="segment-btn ${sub === "tools" ? "active" : ""}" data-tip-subview="tools" role="tab" aria-selected="${sub === "tools"}">Công cụ tính</button>
+    <div class="segmented segmented-4" role="tablist" aria-label="Chọn giao thức, xét nghiệm, tầm soát hoặc công cụ tính">
+      <button type="button" class="segment-btn ${sub === "protocols" ? "active" : ""}" data-tip-subview="protocols" role="tab" aria-selected="${sub === "protocols"}">Giao thức</button>
+      <button type="button" class="segment-btn ${sub === "labs" ? "active" : ""}" data-tip-subview="labs" role="tab" aria-selected="${sub === "labs"}">Xét nghiệm</button>
+      <button type="button" class="segment-btn ${sub === "screening" ? "active" : ""}" data-tip-subview="screening" role="tab" aria-selected="${sub === "screening"}">Tầm soát</button>
+      <button type="button" class="segment-btn ${sub === "tools" ? "active" : ""}" data-tip-subview="tools" role="tab" aria-selected="${sub === "tools"}">Công cụ</button>
     </div>
   `;
 
@@ -455,6 +715,9 @@ function renderTipsTab() {
   }
   if (sub === "screening") {
     return headerSwitch + renderScreeningMap();
+  }
+  if (sub === "labs") {
+    return headerSwitch + renderLabsView();
   }
 
   const filtered = TIPS.filter(t => state.tipPillar === "Tất cả" || t.pillar === state.tipPillar);
@@ -497,7 +760,65 @@ function renderScreeningRow(item) {
   `;
 }
 
+
+function renderVaccineScheduleView() {
+  if (typeof VACCINE_SCHEDULE_VN === "undefined") return "";
+  const v = VACCINE_SCHEDULE_VN;
+  return `
+    <div class="disclaimer-strip" style="margin-bottom:12px;">
+      <div class="disclaimer-row">
+        <span class="disclaimer-icon">${ICONS.shield}</span>
+        <p class="disclaimer-text">
+          <strong>Lịch Tiêm chủng trọn đời tại Việt Nam:</strong> Đồng bộ Thông tư 10/2024/TT-BYT và Kế hoạch TCMR 2026–2028 (Quyết định 2780/QĐ-BYT &amp; Quyết định 3245/QĐ-BYT ngày 16/10/2026) cùng khuyến cáo WHO/CDC.
+        </p>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2 class="section-title">1. Tiêm chủng mở rộng bắt buộc (Trẻ em)</h2>
+      <span class="section-count">${v.tcmr.length} mốc</span>
+    </div>
+    <div class="lab-card-list" style="margin-bottom:16px;">
+      ${v.tcmr.map(item => `
+        <div class="otc-card otc-level-safe">
+          <div class="row-title" style="color:var(--accent);">${escapeHtml(item.age)}</div>
+          <p class="detail-p" style="margin:4px 0;"><strong>Mũi tiêm:</strong> ${escapeHtml(item.vaccines)}</p>
+          <p class="calc-note" style="margin:0;">${escapeHtml(item.note)}</p>
+        </div>
+      `).join("")}
+    </div>
+
+    <div class="section-header">
+      <h2 class="section-title">2. Vắc-xin khuyến nghị Người lớn &amp; Thai kỳ</h2>
+      <span class="section-count">${v.adult.length} loại</span>
+    </div>
+    <div class="lab-card-list">
+      ${v.adult.map(item => `
+        <div class="otc-card otc-level-caution">
+          <div class="row-title">${escapeHtml(item.name)}</div>
+          <p class="detail-p" style="margin:4px 0;"><strong>Phác đồ:</strong> ${escapeHtml(item.schedule)}</p>
+          <p class="calc-note" style="margin:0;"><strong>Đối tượng:</strong> ${escapeHtml(item.target)}</p>
+        </div>
+      `).join("")}
+    </div>
+
+    <div class="source-footer" style="margin-top:12px;">
+      <strong>Nguồn văn bản:</strong> ${escapeHtml(v.sources)}
+    </div>
+  `;
+}
+
 function renderScreeningMap() {
+  const scrSub = state.screeningSubView || "map";
+  const subBar = `
+    <div class="segmented" role="tablist" aria-label="Chọn bản đồ tầm soát hoặc lịch tiêm chủng VN" style="margin-bottom:10px;">
+      <button type="button" class="segment-btn ${scrSub === "map" ? "active" : ""}" data-screening-subview="map" role="tab" aria-selected="${scrSub === "map"}">Bản đồ tầm soát</button>
+      <button type="button" class="segment-btn ${scrSub === "vaccines" ? "active" : ""}" data-screening-subview="vaccines" role="tab" aria-selected="${scrSub === "vaccines"}">Lịch tiêm chủng VN</button>
+    </div>
+  `;
+  if (scrSub === "vaccines") {
+    return subBar + renderVaccineScheduleView();
+  }
   const group = SCREENING_MAP[state.screeningAge] || SCREENING_MAP["40-49"];
   const sexItems = state.screeningSex === "female" ? group.female : group.male;
   const sexLabel = state.screeningSex === "female" ? "Nữ giới" : "Nam giới";
@@ -507,6 +828,7 @@ function renderScreeningMap() {
     : null;
 
   return `
+    ${subBar}
     <div class="segmented" role="group" aria-label="Chọn giới tính sinh học">
       <button type="button" class="segment-btn ${state.screeningSex === "female" ? "active" : ""}" data-screening-sex="female">Nữ giới</button>
       <button type="button" class="segment-btn ${state.screeningSex === "male" ? "active" : ""}" data-screening-sex="male">Nam giới</button>
@@ -629,6 +951,7 @@ function renderSavedTab() {
         <div class="ios-group">${savedTips.map(renderTipRow).join("")}</div>
       ` : ""}
     `}
+    ${typeof renderMedCabinetSection === "function" ? renderMedCabinetSection() : ""}
     ${renderBackupRestoreBlock()}
   `;
 }

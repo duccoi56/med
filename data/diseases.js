@@ -50,12 +50,12 @@ const DISEASES = [
       "Đau đầu dữ dội bất thường, lú lẫn, co giật hoặc tiểu ra máu."
     ],
     "management": [
-      "Áp dụng chế độ ăn DASH giàu rau xanh, trái cây, ngũ cốc nguyên hạt, giảm muối xuống <5g/ngày (<2.000 mg natri) (Mức A — WHO/AHA).",
+      "Áp dụng chế độ ăn DASH giàu rau xanh, trái cây, ngũ cốc nguyên hạt, giảm muối xuống <5g/ngày (<2.000 mg natri) (Mức A — WHO/AHA). AHA/ACC 2025 khuyến cáo cân nhắc muối thay thế giàu kali ở nhóm phù hợp (Class 2a, Mức A — thận trọng/tránh nếu bệnh thận mạn tiến triển hoặc đang dùng thuốc ACEi/ARB/MRA gây tăng kali máu).",
       "Vận động aerobic tối thiểu 150 phút/tuần kết hợp tập kháng lực 2 buổi/tuần (Mức A).",
       "Duy trì BMI chuẩn châu Á 18,5–22,9 kg/m²; giảm mỗi 1 kg cân nặng dư thừa giúp hạ khoảng 1 mmHg huyết áp tâm thu (Mức A).",
-      "Đo huyết áp định kỳ tại nhà bằng máy đo bắp tay đạt chuẩn; tuân thủ thuốc hạ áp theo chỉ định bác sĩ, không tự ý ngưng thuốc khi thấy chỉ số đẹp."
+      "Đo huyết áp định kỳ tại nhà bằng máy đo bắp tay đạt chuẩn; mục tiêu điều trị tâm thu 120–129 mmHg ở đa số người lớn dung nạp được (ESC 2024) và ưu tiên viên phối hợp cố định liều để tăng tuân thủ (AHA/ACC 2025, Class 1). Không tự ý ngưng thuốc khi thấy chỉ số đẹp."
     ],
-    "sources": "WHO Fact Sheet: Hypertension (2025); Khảo sát WHO STEPS Việt Nam (2021); Hướng dẫn chẩn đoán và điều trị tăng huyết áp – Bộ Y tế Việt Nam; AHA/ACC Guidelines.",
+    "sources": "ESC Guidelines for the Management of Elevated Blood Pressure and Hypertension (2024); AHA/ACC High Blood Pressure Guideline (2025); WHO Fact Sheet: Hypertension (2025); Hướng dẫn chẩn đoán và điều trị tăng huyết áp – Bộ Y tế Việt Nam.",
     "relatedNutrients": [
       "potassium",
       "magnesium",
@@ -77,7 +77,7 @@ const DISEASES = [
       "nutrition-label-sodium-sugar"
     ],
     "diagnostics": [
-      "Đo huyết áp tại phòng khám đúng kỹ thuật (nghỉ 5 phút, ≥2 lần đo ở ≥2 lần khám): chẩn đoán khi ≥140/90 mmHg (WHO/Bộ Y tế VN).",
+      "Đo huyết áp tại phòng khám đúng kỹ thuật (nghỉ 5 phút, ≥2 lần đo ở ≥2 lần khám): chẩn đoán khi ≥140/90 mmHg (WHO/Bộ Y tế VN). Theo ESC 2024, mức 120–139/70–89 mmHg là 'Huyết áp tăng cao' cần đánh giá nguy cơ tim mạch; AHA/ACC 2025 giữ phân độ độ 1 từ 130–139/80–89 mmHg và bổ sung thang dự báo nguy cơ tim mạch PREVENT.",
       "Đo huyết áp lưu động 24 giờ (ABPM) hoặc tự đo tại nhà (HBPM): ngưỡng tăng huyết áp trung bình ≥135/85 mmHg, giúp loại trừ tăng huyết áp áo choàng trắng.",
       "Xét nghiệm đánh giá tổn thương cơ quan đích: Điện tâm đồ (ECG), Creatinine/eGFR, tỷ số Albumin/Creatinine niệu (ACR), đường huyết đói và bộ mỡ máu."
     ],
@@ -148,12 +148,12 @@ const DISEASES = [
       "Vết loét bàn chân sưng nóng đỏ, có mủ hoặc đổi màu tím đen."
     ],
     "management": [
-      "Giảm 5–10% cân nặng cơ thể ở người thừa cân giúp cải thiện kiểm soát đường huyết mạnh mẽ, thậm chí đạt lui bệnh ở giai đoạn sớm (Mức A — ADA 2024).",
+      "Giảm 5–10% cân nặng ở người thừa cân giúp cải thiện kiểm soát đường huyết rõ rệt, thậm chí lui bệnh giai đoạn sớm (Mức A — ADA 2026); cần theo dõi đủ đạm và vi chất khi dùng thuốc điều trị béo phì (nhóm chủ vận GLP-1/GIP).",
       "Ưu tiên carbohydrate phức hợp, tăng chất xơ hòa tan ≥25–30g/ngày, kết hợp đi bộ 10–15 phút ngay sau bữa ăn chính (Mức A).",
       "Tập thể dục tối thiểu 150 phút/tuần kèm 2–3 buổi tập kháng lực tăng khối cơ tiêu thụ glucose (Mức A).",
-      "Tầm soát đường huyết lúc đói và HbA1c định kỳ mỗi 1–3 năm nếu có yếu tố nguy cơ."
+      "Theo ADA Standards of Care 2026: xem xét theo dõi đường huyết liên tục (CGM) sớm từ khi chẩn đoán để tối ưu kiểm soát; đặt mục tiêu huyết áp tâm thu <120 mmHg ở nhóm nguy cơ tim–thận cao dung nạp được; ưu tiên nhóm thuốc bảo vệ tim–thận–gan (SGLT2i, GLP-1 RA) theo chỉ định bác sĩ và tầm soát đường huyết/HbA1c định kỳ mỗi 1–3 năm nếu có yếu tố nguy cơ."
     ],
-    "sources": "WHO Fact Sheet: Diabetes (2024/2026); ADA Standards of Care in Diabetes (2024); WHO STEPS Việt Nam (2021).",
+    "sources": "ADA Standards of Care in Diabetes (2026); WHO Fact Sheet: Diabetes (2024/2026); WHO STEPS Việt Nam (2021).",
     "relatedNutrients": [
       "fiber",
       "complex-carbs",
@@ -382,7 +382,7 @@ const DISEASES = [
       "Tôi cần tầm soát thêm đái tháo đường, rối loạn mỡ máu và viêm gan B/C đi kèm không?",
       "Tốc độ giảm cân an toàn cho tôi nên là bao nhiêu kg mỗi tháng?"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-statin","drug-metformin"],
     "homeMonitoring": "Theo dõi cân nặng và vòng eo hằng tuần (mục tiêu giảm 7–10% cân nặng nếu thừa cân); kiểm tra men gan (AST/ALT), chỉ số xơ hóa FIB-4 và siêu âm/FibroScan mỗi 6–12 tháng.",
     "doDont": {
       "do": [
@@ -639,7 +639,7 @@ const DISEASES = [
       "Với thể IBS của tôi (tiêu chảy hay táo bón), loại chất xơ hoặc thuốc hỗ trợ nào phù hợp nhất?",
       "Tôi nên theo dõi nhật ký ăn uống và căng thẳng trong bao lâu để tìm tác nhân kích phát?"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-ssri-snri"],
     "homeMonitoring": "Ghi nhật ký thực phẩm – phân (theo thang Bristol) – mức độ căng thẳng trong 2–4 tuần để nhận diện nhóm thực phẩm kích phát cá nhân.",
     "doDont": {
       "do": [
@@ -719,7 +719,7 @@ const DISEASES = [
       "Tôi có dấu hiệu đi kèm hen phế quản tiềm ẩn cần đo chức năng hô hấp không?",
       "Trường hợp của tôi có phù hợp xét nghiệm dị nguyên hoặc liệu pháp miễn dịch (giải mẫn cảm) không?"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-corticosteroids", "drug-antihistamine"],
     "homeMonitoring": "Theo dõi mức độ nghẹt mũi, hắt hơi theo mùa/chất lượng không khí (AQI) và chất lượng giấc ngủ để điều chỉnh thuốc xịt duy trì kịp thời.",
     "doDont": {
       "do": [
@@ -801,7 +801,7 @@ const DISEASES = [
       "Kế hoạch hành động hen (Asthma Action Plan) của tôi khi triệu chứng trở nặng vào vùng Vàng/Đỏ là gì?",
       "Tôi có cần súc miệng kỹ sau khi xịt thuốc chứa ICS để tránh nấm miệng và khàn tiếng không?"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-corticosteroids", "drug-inhalers"],
     "homeMonitoring": "Theo dõi số lần phải dùng ống xịt cắt cơn mỗi tuần (nếu >2 lần/tuần là dấu hiệu kiểm soát chưa tốt cần tái khám chỉnh thuốc nền) và đo lưu lượng đỉnh (PEF) nếu được bác sĩ hướng dẫn.",
     "doDont": {
       "do": [
@@ -883,7 +883,7 @@ const DISEASES = [
       "Những dấu hiệu cụ thể nào cho thấy tôi bị bội nhiễm phổi cần quay lại khám ngay?",
       "Khoảng thời gian nào trong năm phù hợp nhất để tôi tiêm nhắc vắc-xin cúm?"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-paracetamol-otc"],
     "homeMonitoring": "Đo nhiệt độ mỗi 6 giờ, đếm nhịp thở và theo dõi dấu hiệu mất nước hoặc khó thở trong 5–7 ngày đầu (nhất là trẻ nhỏ, thai phụ và người cao tuổi).",
     "doDont": {
       "do": [
@@ -1315,7 +1315,7 @@ const DISEASES = [
       "Tôi nên bắt đầu bằng trị liệu tâm lý CBT, thuốc hay phối hợp cả hai?",
       "Nếu dùng thuốc nền SSRI, mất bao lâu (thường 2–6 tuần) thuốc mới phát huy tác dụng rõ?"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-ssri-snri"],
     "homeMonitoring": "Tự chấm thang điểm GAD-7 mỗi 2–4 tuần để theo dõi đáp ứng với trị liệu tâm lý (CBT) hoặc thuốc, kết hợp ghi nhật ký giờ ngủ và yếu tố kích hoạt lo âu.",
     "doDont": {
       "do": [
@@ -1401,7 +1401,7 @@ const DISEASES = [
       "Tôi có thể áp dụng lộ trình CBT-I (liệu pháp nhận thức hành vi cho mất ngủ) như thế nào?",
       "Thuốc hỗ trợ ngủ tôi đang cân nhắc có nguy cơ lệ thuộc hoặc ảnh hưởng trí nhớ ban ngày không?"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-ssri-snri"],
     "homeMonitoring": "Ghi nhật ký giấc ngủ trong 2 tuần (giờ lên giường, giờ ngủ thực tế, số lần thức giấc, giờ thức dậy) để tính hiệu suất giấc ngủ theo chuẩn CBT-I.",
     "doDont": {
       "do": [
@@ -1484,7 +1484,7 @@ const DISEASES = [
       "Tần suất cơn đau của tôi (≥4 ngày/tháng) đã cần cân nhắc thuốc dự phòng hằng ngày chưa?",
       "Tôi có nên dùng bổ sung Magie hay Vitamin B2 phối hợp dự phòng không?"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-nsaids","drug-paracetamol-otc","drug-cocs"],
     "homeMonitoring": "Ghi nhật ký cơn đau nửa đầu (tần suất ngày đau/tháng, yếu tố khởi phát như thiếu ngủ/chu kỳ kinh, thuốc đã uống) — nếu đau ≥4 ngày/tháng nên trao đổi bác sĩ về thuốc dự phòng.",
     "doDont": {
       "do": [
@@ -1653,7 +1653,7 @@ const DISEASES = [
       "Nguyên nhân gốc gây thiếu sắt của tôi là do khẩu phần, kinh nguyệt hay cần tầm soát đường tiêu hóa?",
       "Tôi có thể uống sắt cách ngày (thứ 2-4-6) để giảm táo bón và tăng hấp thu không?"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-ppi","drug-nsaids"],
     "homeMonitoring": "Xét nghiệm lại công thức máu (Hemoglobin) sau 4 tuần uống sắt và kiểm tra Ferritin sau 3 tháng điều trị để đảm bảo đã lấp đầy kho dự trữ sắt.",
     "doDont": {
       "do": [
@@ -1819,7 +1819,7 @@ const DISEASES = [
       "caffeine-cutoff",
       "periodic-screening"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-ccb-betablocker"],
     "homeMonitoring": "Theo dõi nhịp tim nghỉ buổi sáng, cân nặng và xét nghiệm FT4/TSH mỗi 4–6 tuần trong giai đoạn đầu dùng thuốc kháng giáp; kiểm tra công thức máu ngay nếu có sốt đau họng.",
     "doDont": {
       "do": [
@@ -1982,7 +1982,7 @@ const DISEASES = [
     "relatedTips": [
       "periodic-screening"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-levothyroxine"],
     "homeMonitoring": "Siêu âm tuyến giáp đánh giá lại kích thước và phân độ TIRADS định kỳ mỗi 6–12–24 tháng theo lịch bác sĩ nội tiết.",
     "doDont": {
       "do": [
@@ -2064,7 +2064,7 @@ const DISEASES = [
       "dash-sodium",
       "pelvic-floor-urinary-hygiene"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-gout-meds","drug-diuretics"],
     "homeMonitoring": "Theo dõi màu nước tiểu hằng ngày (mục tiêu luôn vàng rơm nhạt, lượng nước tiểu ≥2–2,5 lít/ngày); siêu âm thận định kỳ 6–12 tháng theo hẹn bác sĩ tiết niệu.",
     "doDont": {
       "do": [
@@ -2318,7 +2318,7 @@ const DISEASES = [
       "screening-50-64",
       "pelvic-floor-urinary-hygiene"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-diuretics"],
     "homeMonitoring": "Tự chấm điểm triệu chứng tuyến tiền liệt quốc tế (IPSS) mỗi 6–12 tháng và ghi nhận số lần tiểu đêm để đánh giá hiệu quả điều trị.",
     "doDont": {
       "do": [
@@ -2366,7 +2366,7 @@ const DISEASES = [
     "management": [
       "Hạ sốt CHỈ DÙNG Paracetamol đơn chất đúng liều (10–15 mg/kg/lần, cách 4–6 giờ, tổng không quá 60 mg/kg/ngày); TUYỆT ĐỐI CẤM dùng Ibuprofen, Aspirin hay Diclofenac vì gây xuất huyết tiêu hóa và toan máu nguy hiểm (Mức A — WHO / Bộ Y tế VN).",
       "Uống bù nhiều dịch bằng Oresol pha đúng tỷ lệ, nước lọc, nước dừa, nước trái cây; tái khám làm công thức máu (Hematocrit & Tiểu cầu) hằng ngày từ ngày thứ 3 đến ngày thứ 7 (Mức A).",
-      "Diệt lăng quăng/bọ gậy hàng tuần, ngủ màn cả ban ngày; vắc-xin phòng sốt xuất huyết đã được cấp phép tại Việt Nam (tư vấn bác sĩ tiêm chủng theo độ tuổi chỉ định)."
+      "Diệt lăng quăng/bọ gậy hàng tuần, ngủ màn cả ban ngày; vắc-xin phòng sốt xuất huyết Qdenga đã được Bộ Y tế Việt Nam cấp phép lưu hành từ tháng 5/2024 (tư vấn bác sĩ tiêm chủng theo độ tuổi chỉ định và tiền sử bệnh)."
     ],
     "diagnostics": [
       "Test nhanh kháng nguyên NS1: Độ nhạy cao nhất trong 1–3 ngày đầu khởi phát sốt.",
@@ -2388,7 +2388,7 @@ const DISEASES = [
       "Tôi nên pha Oresol và bù dịch đường uống khoảng bao nhiêu lít mỗi ngày?",
       "Nếu xuất hiện dấu hiệu cảnh báo vào ban đêm, tôi cần đến ngay khoa cấp cứu nào?"
     ],
-    "sources": "Hướng dẫn chẩn đoán và điều trị Sốt xuất huyết Dengue – Bộ Y tế Việt Nam; WHO Dengue Guidelines.",
+    "sources": "Quyết định 2760/QĐ-BYT (2023) Hướng dẫn chẩn đoán, điều trị Sốt xuất huyết Dengue – Bộ Y tế Việt Nam; Thông tin cấp phép vắc-xin Qdenga tại Việt Nam (5/2024); WHO Dengue Guidelines.",
     "relatedNutrients": [
       "water-electrolytes",
       "vitamin-c",
@@ -2481,7 +2481,7 @@ const DISEASES = [
       "first-aid-fever-dengue",
       "screening-18-39"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-paracetamol-otc"],
     "homeMonitoring": "Siêu âm gan + xét nghiệm AFP mỗi 6 tháng để tầm soát sớm ung thư gan; kiểm tra men gan (ALT/AST) và tải lượng HBV-DNA định kỳ theo lịch bác sĩ chuyên khoa gan mật.",
     "doDont": {
       "do": [
@@ -2557,7 +2557,7 @@ const DISEASES = [
     "relatedTips": [
       "hand-hygiene-vaccine"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-corticosteroids", "drug-eyedrops-steroid"],
     "homeMonitoring": "Theo dõi mức độ đỏ mắt, ghèn mắt và thị lực trong 5–7 ngày; khám mắt ngay nếu xuất hiện đau nhức sâu, sợ ánh sáng hoặc nhìn mờ.",
     "doDont": {
       "do": [
@@ -2635,7 +2635,7 @@ const DISEASES = [
       "hand-hygiene-vaccine",
       "periodic-screening"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-paracetamol-otc"],
     "homeMonitoring": "Theo dõi cân nặng hằng tháng, tuân thủ xét nghiệm đờm kiểm tra theo mốc tháng thứ 2, 5, 6 của Chương trình Chống lao Quốc gia và quan sát dấu hiệu vàng da/mờ mắt khi dùng thuốc.",
     "doDont": {
       "do": [
@@ -2715,7 +2715,7 @@ const DISEASES = [
       "first-aid-burns-bleeding",
       "screening-50-64"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-paracetamol-otc","drug-nsaids"],
     "homeMonitoring": "Theo dõi vùng da phát ban mỗi ngày xem có lan lên vùng mắt/mũi hoặc sưng mủ không, và đánh giá mức độ đau rát dây thần kinh sau khi ban đã đóng vảy.",
     "doDont": {
       "do": [
@@ -2797,7 +2797,7 @@ const DISEASES = [
       "screening-40-49",
       "pelvic-floor-urinary-hygiene"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-bisphosphonate","drug-cocs"],
     "homeMonitoring": "Ghi nhật ký cơn bốc hỏa, chất lượng giấc ngủ và khám phụ khoa/nhũ ảnh/đo mật độ xương DEXA theo đúng mốc tuổi khuyến cáo.",
     "doDont": {
       "do": [
@@ -2880,7 +2880,7 @@ const DISEASES = [
       "periodic-screening",
       "screening-65-plus"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-statin","drug-ccb-betablocker"],
     "homeMonitoring": "Theo dõi khả năng sinh hoạt hằng ngày (uống thuốc đúng giờ, quản lý tài chính, định hướng đường đi), an toàn chống lạc/té ngã và tái khám thần kinh – lão khoa mỗi 3–6 tháng.",
     "doDont": {
       "do": [
@@ -2959,7 +2959,7 @@ const DISEASES = [
       "zone2-cardio",
       "venous-calf-pump-elevation"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-doacs","drug-cocs"],
     "homeMonitoring": "Quan sát mức độ phù mắt cá chân cuối ngày, sự đổi màu da sạm nâu vùng cổ chân và cảm giác đau căng bắp chân.",
     "doDont": {
       "do": [
@@ -3037,7 +3037,7 @@ const DISEASES = [
       "periodic-screening",
       "screening-65-plus"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-corticosteroids"],
     "homeMonitoring": "Khám mắt định kỳ mỗi 6–12 tháng để đánh giá thị lực và mức độ ảnh hưởng đến lái xe/đọc sách nhằm chọn thời điểm phẫu thuật Phaco phù hợp.",
     "doDont": {
       "do": [
@@ -3082,7 +3082,7 @@ const DISEASES = [
       "Đau thắt ngực dữ dội, khó thở nhiều hoặc ngất xỉu."
     ],
     "management": [
-      "Đánh giá nguy cơ đột quỵ bằng thang điểm CHA2DS2-VASc để dùng thuốc chống đông đường uống chuẩn (DOAC hoặc Warfarin) khi có chỉ định — giúp giảm ~65% nguy cơ đột quỵ (Mức A — ESC 2024 / AHA 2023).",
+      "Đánh giá nguy cơ đột quỵ bằng thang điểm CHA2DS2-VA (ESC 2024, đã bỏ tiêu chí giới tính nữ; tương đương CHA2DS2-VASc ở ACC/AHA 2023) để dùng thuốc chống đông đường uống chuẩn (DOAC hoặc Warfarin) khi có chỉ định — giúp giảm ~65% nguy cơ đột quỵ (Mức A).",
       "Kiểm soát chặt huyết áp, giảm ≥10% cân nặng nếu thừa cân, cắt giảm tối đa rượu bia và điều trị ngưng thở khi ngủ giúp giảm mạnh gánh nặng cơn rung nhĩ (Mức A).",
       "Tập thói quen tự bắt mạch cổ tay hoặc kiểm tra cảnh báo nhịp không đều nếu dùng đồng hồ thông minh."
     ],
@@ -3102,7 +3102,7 @@ const DISEASES = [
       }
     ],
     "doctorQuestions": [
-      "Điểm nguy cơ đột quỵ CHA2DS2-VASc của tôi là bao nhiêu và tôi có cần uống thuốc chống đông không?",
+      "Điểm nguy cơ đột quỵ CHA2DS2-VA của tôi là bao nhiêu và tôi có cần uống thuốc chống đông không?",
       "Nếu dùng thuốc chống đông, tôi cần lưu ý tương tác với thực phẩm (như rau xanh với Warfarin) hay thuốc giảm đau nào?",
       "Chiến lược điều trị của tôi là kiểm soát tần số tim hay kiểm soát nhịp (chuyển nhịp/triệt đốt)?"
     ],
@@ -3204,7 +3204,7 @@ const DISEASES = [
       "desk-ergonomics",
       "venous-calf-pump-elevation"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-nsaids","drug-antiplatelets"],
     "homeMonitoring": "Theo dõi màu sắc phân, tình trạng chảy máu khi đại tiện và độ sa búi trĩ; nội soi đại tràng tầm soát nếu ≥45 tuổi hoặc có thay đổi thói quen đại tiện.",
     "doDont": {
       "do": [
@@ -3285,7 +3285,7 @@ const DISEASES = [
       "zone2-cardio",
       "screening-50-64"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-corticosteroids", "drug-inhalers"],
     "homeMonitoring": "Theo dõi mức độ khó thở (thang mMRC), màu sắc đờm hằng ngày và số đợt cấp trong năm; tái khám hô hấp định kỳ kiểm tra kỹ thuật hít thuốc và đo hô hấp ký.",
     "doDont": {
       "do": [
@@ -3367,7 +3367,7 @@ const DISEASES = [
       "social-connection",
       "sleep-hygiene"
     ],
-    "relatedDrugs": [],
+    "relatedDrugs": ["drug-ssri-snri"],
     "homeMonitoring": "Tự chấm thang điểm PHQ-9 mỗi 2–4 tuần để theo dõi tiến triển, duy trì lịch tái khám tâm thần/tâm lý đều đặn và giữ kết nối với ít nhất một người thân tin cậy.",
     "doDont": {
       "do": [
@@ -3856,7 +3856,7 @@ const DISEASES = [
       "first-aid-animal-bite-rabies",
       "hand-hygiene-vaccine"
     ],
-    "relatedDrugs": []
+    "relatedDrugs": ["drug-paracetamol-otc"]
   },
   {
     "id": "gestational-diabetes",
@@ -4178,10 +4178,8 @@ const DISEASES = [
       "first-aid-anaphylaxis",
       "atopic-skin-barrier-care"
     ],
-    "relatedDrugs": [
-      "drug-nsaids",
-      "drug-corticosteroids"
-    ]
+    "relatedDrugs": ["drug-nsaids",
+      "drug-corticosteroids", "drug-antihistamine"]
   },
   {
     "id": "dermatophytosis-tinea",
@@ -4626,9 +4624,7 @@ const DISEASES = [
       "periodic-screening",
       "desk-ergonomics"
     ],
-    "relatedDrugs": [
-      "drug-corticosteroids"
-    ]
+    "relatedDrugs": ["drug-corticosteroids", "drug-eyedrops-steroid"]
   },
   {
     "id": "periodontitis",

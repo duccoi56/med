@@ -1,5 +1,5 @@
 const MAX_IMPORT_FILE_BYTES = 1024 * 1024; // Giới hạn kích thước tệp JSON nhập tối đa 1 MB
-const APP_CLIENT_VERSION = "2.14.1";
+const APP_CLIENT_VERSION = "3.0.1";
 const RELOADED_VERSION_SESSION_KEY = "ykhoa_reloaded_for_version";
 
 // [PWA Auto-Reset] Kiểm tra chủ động version.json với timestamp (vượt qua cả HTTP disk cache iOS & SW cache)
@@ -129,6 +129,13 @@ function initEvents() {
   });
 
   // History button (cạnh nút i trên header)
+  const emergencyBtn = document.getElementById("emergencyBtn");
+  if (emergencyBtn) {
+    emergencyBtn.addEventListener("click", () => {
+      openDetail("emergency", "115");
+    });
+  }
+
   const historyBtn = document.getElementById("historyBtn");
   if (historyBtn) {
     historyBtn.addEventListener("click", () => {
@@ -214,7 +221,7 @@ function initEvents() {
   if (bmBtn) {
     bmBtn.addEventListener("click", () => {
       const top = state.detailStack[state.detailStack.length - 1];
-      if (top && top.type !== "info" && top.type !== "history" && top.type !== "previsit") toggleBookmark(top.type, top.id);
+      if (top && ["disease", "nutrient", "tip", "drug"].includes(top.type)) toggleBookmark(top.type, top.id);
     });
   }
 
@@ -235,7 +242,149 @@ function initEvents() {
   const mainScroll = document.getElementById("mainScroll");
   if (mainScroll) {
     // Main container click delegation
+    mainScroll.addEventListener("keydown", e => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const painZoneEl = e.target.closest("[data-pain-zone]");
+      if (painZoneEl) {
+        e.preventDefault();
+        state.painZone = painZoneEl.dataset.painZone;
+        renderMain();
+      }
+    });
     mainScroll.addEventListener("click", e => {
+      if (e.target.closest("[data-open-emergency]")) {
+        openDetail("emergency", "115");
+        return;
+      }
+
+      const labGrpBtn = e.target.closest("[data-filter-lab-group]");
+      if (labGrpBtn) {
+        state.labGroup = labGrpBtn.dataset.filterLabGroup;
+        renderMain();
+        return;
+      }
+
+      const otcGrpBtn = e.target.closest("[data-filter-otc-group]");
+      if (otcGrpBtn) {
+        state.otcGroup = otcGrpBtn.dataset.filterOtcGroup;
+        renderMain();
+        return;
+      }
+
+      const scrSubBtn = e.target.closest("[data-screening-subview]");
+      if (scrSubBtn) {
+        state.screeningSubView = scrSubBtn.dataset.screeningSubview;
+        renderMain();
+        return;
+      }
+
+      const painZoneEl = e.target.closest("[data-pain-zone]");
+      if (painZoneEl) {
+        state.painZone = painZoneEl.dataset.painZone;
+        renderMain();
+        return;
+      }
+
+      const addPainBtn = e.target.closest("#addPainToPrevisitBtn");
+      if (addPainBtn) {
+        const lbl = addPainBtn.dataset.painLabel || "";
+        if (lbl && state.previsit) {
+          const entry = `Đau vùng: ${lbl}`;
+          const existingLines = String(state.previsit.customSymptoms || "")
+            .split(/\n+/)
+            .map(s => s.trim())
+            .filter(Boolean);
+          if (!existingLines.includes(entry)) {
+            existingLines.push(entry);
+            state.previsit.customSymptoms = existingLines.join("\n");
+          }
+          if (typeof savePrevisitDraft === "function") savePrevisitDraft();
+          showToast(`Đã ghi "${lbl}" vào Phiếu đi khám`);
+          openDetail("previsit", "general");
+        }
+        return;
+      }
+
+      const multiDrugBtn = e.target.closest("[data-multi-drug-id]");
+      if (multiDrugBtn) {
+        const id = multiDrugBtn.dataset.multiDrugId;
+        const list = state.multiChecker.drugIds || [];
+        const idx = list.indexOf(id);
+        if (idx >= 0) list.splice(idx, 1);
+        else if (list.length < 5) list.push(id);
+        else showToast("Chọn tối đa 5 nhóm thuốc cùng lúc");
+        state.multiChecker.drugIds = list;
+        renderMain();
+        return;
+      }
+
+      const multiNutBtn = e.target.closest("[data-multi-nutrient-id]");
+      if (multiNutBtn) {
+        const id = multiNutBtn.dataset.multiNutrientId;
+        const list = state.multiChecker.nutrientIds || [];
+        const idx = list.indexOf(id);
+        if (idx >= 0) list.splice(idx, 1);
+        else if (list.length < 5) list.push(id);
+        else showToast("Chọn tối đa 5 vi chất cùng lúc");
+        state.multiChecker.nutrientIds = list;
+        renderMain();
+        return;
+      }
+
+      if (e.target.closest("#clearMultiCheckerBtn")) {
+        state.multiChecker = { drugIds: [], nutrientIds: [] };
+        renderMain();
+        return;
+      }
+
+      const presetMedBtn = e.target.closest("[data-preset-med]");
+      if (presetMedBtn) {
+        const inp = document.getElementById("medNameInput");
+        if (inp) {
+          inp.value = presetMedBtn.dataset.presetMed;
+          inp.focus();
+        }
+        return;
+      }
+
+      if (e.target.closest("#addMedCabinetBtn")) {
+        const nameEl = document.getElementById("medNameInput");
+        const expEl = document.getElementById("medExpiryInput");
+        const noteEl = document.getElementById("medNoteInput");
+        if (nameEl && typeof addMedCabinetItem === "function") {
+          if (addMedCabinetItem(nameEl.value, noteEl ? noteEl.value : "", expEl ? expEl.value : "")) {
+            showToast("Đã thêm vào Tủ thuốc gia đình");
+            renderMain();
+          } else {
+            showToast("Hãy nhập tên thuốc hoặc vật tư");
+          }
+        }
+        return;
+      }
+
+      const delMedBtn = e.target.closest("[data-delete-med-id]");
+      if (delMedBtn && typeof deleteMedCabinetItem === "function") {
+        deleteMedCabinetItem(delMedBtn.dataset.deleteMedId);
+        renderMain();
+        return;
+      }
+
+      if (e.target.closest("#loadHbpmFromVitalsBtn")) {
+        if (typeof buildHbpmTextFromVitalsLog === "function") {
+          const loaded = buildHbpmTextFromVitalsLog();
+          if (!loaded.ok) {
+            showToast("Chưa có dữ liệu huyết áp trong Nhật ký chỉ số");
+            return;
+          }
+          state.hbpm.readingsText = loaded.text;
+          const ta = document.getElementById("hbpmText");
+          if (ta) ta.value = loaded.text;
+          const hbpmReadout = document.getElementById("hbpmReadoutArea");
+          if (hbpmReadout) hbpmReadout.innerHTML = renderHbpmReadoutInner(computeHbpm());
+          showToast(`Đã nạp ${loaded.readings} lần đo (${loaded.days} ngày) từ Nhật ký`);
+        }
+        return;
+      }
       const openEl = e.target.closest("[data-open-type]");
       if (openEl) {
         if (state.searchQuery && state.searchQuery.trim().length >= 2) {
@@ -295,8 +444,8 @@ function initEvents() {
           const dia = Number((document.getElementById("vitalDia") || {}).value);
           const pulseRaw = (document.getElementById("vitalPulse") || {}).value;
           const pulse = pulseRaw ? Number(pulseRaw) : 0;
-          if (!Number.isFinite(sys) || !Number.isFinite(dia) || sys < 60 || sys > 260 || dia < 35 || dia > 160) {
-            showToast("Vui lòng nhập huyết áp hợp lệ (ví dụ 125/80)");
+          if (!Number.isFinite(sys) || !Number.isFinite(dia) || sys < 60 || sys > 260 || dia < 35 || dia > 160 || sys <= dia) {
+            showToast("Vui lòng nhập huyết áp hợp lệ (tâm thu > tâm trương, ví dụ 125/80)");
             return;
           }
           addVitalEntry({ type: "bp", sys: Math.round(sys), dia: Math.round(dia), pulse: pulse > 0 ? Math.round(pulse) : 0 });
@@ -639,7 +788,16 @@ function initEvents() {
         return;
       }
       if (e.target.closest("#printPrevisitBtn")) {
-        window.print();
+        const printArea = document.getElementById("printArea");
+        if (printArea && typeof buildPrevisitPrintHtml === "function") {
+          printArea.innerHTML = buildPrevisitPrintHtml();
+        }
+        document.body.classList.add("printing-previsit");
+        const cleanupPrint = () => document.body.classList.remove("printing-previsit");
+        window.addEventListener("afterprint", cleanupPrint, { once: true });
+        if (typeof window.print === "function") window.print();
+        else showToast("Trình duyệt không hỗ trợ in — hãy dùng Sao chép phiếu");
+        setTimeout(cleanupPrint, 2000);
         return;
       }
       if (e.target.closest("#resetPrevisitBtn") && typeof resetPrevisitDraft === "function") {
@@ -651,6 +809,14 @@ function initEvents() {
     // Lưu trạng thái tích chọn & ghi chú của Phiếu mang đi khám bác sĩ
     const handlePrevisitChange = e => {
       const t = e.target;
+      if (t && t.dataset && t.dataset.feverField) {
+        state.fever[t.dataset.feverField] = t.value;
+        const feverReadout = sheetBody.querySelector("#feverReadoutArea");
+        if (feverReadout && typeof renderFeverReadoutInner === "function") {
+          feverReadout.innerHTML = renderFeverReadoutInner(computeFeverDose());
+        }
+        return;
+      }
       if (!t || !state.previsit) return;
       if (t.dataset && t.dataset.pvSymptomIdx !== undefined) {
         const val = t.dataset.pvVal;
@@ -725,6 +891,7 @@ if (typeof loadUserProfile === "function") {
 }
 if (typeof loadVitalsLog === "function") state.vitalsLog = loadVitalsLog();
 if (typeof loadPrevisitDraft === "function") state.previsit = loadPrevisitDraft();
+  if (typeof loadMedCabinet === "function") state.medCabinet = loadMedCabinet();
 syncCrossLinks();
 buildSearchIndex();
 setStoreChangeHook(() => {

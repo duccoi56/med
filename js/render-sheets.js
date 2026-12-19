@@ -85,7 +85,8 @@ function updateSheetBookmarkButton() {
   const canShare = Boolean(top && ["disease", "nutrient", "tip", "drug", "previsit"].includes(top.type));
   if (shareBtn) shareBtn.style.visibility = canShare ? "visible" : "hidden";
 
-  if (!btn || !top || top.type === "info" || top.type === "history" || top.type === "previsit") {
+  const canBookmark = Boolean(top && ["disease", "nutrient", "tip", "drug"].includes(top.type));
+  if (!btn || !canBookmark) {
     if (btn) btn.style.visibility = "hidden";
     return;
   }
@@ -191,6 +192,14 @@ function renderSheet() {
   } else if (top.type === "previsit") {
     navTitle.textContent = "Phiếu đi khám";
     body.innerHTML = typeof renderPrevisitSheet === "function" ? renderPrevisitSheet(top.id) : "";
+  } else if (top.type === "emergency") {
+    navTitle.textContent = "Khẩn cấp 115 & Hạ sốt nhanh";
+    body.innerHTML = renderEmergencySheet();
+  } else if (top.type === "lab") {
+    const lab = typeof findLab === "function" ? findLab(top.id) : null;
+    if (!lab) return;
+    navTitle.textContent = lab.group;
+    body.innerHTML = renderLabDetail(lab);
   }
 
   if (top.type === "disease" || top.type === "nutrient" || top.type === "drug" || top.type === "tip") {
@@ -261,6 +270,65 @@ function toStringArray(val) {
   return [String(val)];
 }
 
+
+function splitRedFlagsByUrgency(redFlags) {
+  const urgent = [];
+  const soon = [];
+  const urgentRe = /115|cấp cứu|đột ngột|khó thở|tím tái|đau ngực|ngất|co giật|liệt|méo miệng|nói khó|xuất huyết|nôn ra máu|đi ngoài phân đen|sốc|lơ mơ|hôn mê|180\/120|phản vệ|sưng môi|nghẹn/i;
+  redFlags.forEach(item => {
+    if (urgentRe.test(item)) urgent.push(item);
+    else soon.push(item);
+  });
+  if (!urgent.length && soon.length) {
+    return { urgent: soon, soon: [] };
+  }
+  return { urgent, soon };
+}
+
+function renderEmergencySheet() {
+  const emergencyProtos = [
+    { id: "first-aid-stroke-befast", title: "Đột quỵ (BE-FAST)", sub: "Méo miệng, yếu tay, nói khó" },
+    { id: "first-aid-chest-pain-acs", title: "Đau ngực cấp", sub: "Nghi nhồi máu cơ tim" },
+    { id: "first-aid-choking", title: "Hóc dị vật", sub: "Heimlich / Vỗ lưng–Ấn ngực" },
+    { id: "first-aid-anaphylaxis", title: "Sốc phản vệ", sub: "Khó thở, nổi mề đay, tụt HA" },
+    { id: "first-aid-febrile-seizure", title: "Sốt co giật ở trẻ", sub: "Xử trí an toàn phút đầu" },
+    { id: "first-aid-drowning-cpr", title: "Đuối nước & CPR", sub: "Ép tim 100–120 lần/phút" }
+  ];
+  const feverToolHtml = typeof renderFeverTool === "function" ? renderFeverTool() : "";
+  return `
+    <div class="detail-block" style="border-color:var(--red-border);background:var(--red-soft);">
+      <a href="tel:115" class="emergency-call-cta" aria-label="Gọi cấp cứu 115 ngay lập tức">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+        <span>GỌI CẤP CỨU 115 NGAY</span>
+      </a>
+      <p class="detail-p" style="margin:10px 0 0;font-size:calc(13px * var(--text-scale));">Khi người bệnh khó thở dữ dội, đau thắt ngực, méo miệng/yếu liệt, bất tỉnh, co giật kéo dài &gt;5 phút hoặc sốc phản vệ: gọi 115 ngay và mở phác đồ bên dưới trong khi chờ xe.</p>
+    </div>
+
+    <div class="detail-block">
+      <h3 class="detail-block-title">6 Phác đồ cấp cứu sinh tử (mở 1 chạm)</h3>
+      <div class="emergency-proto-grid">
+        ${emergencyProtos.map(p => `
+          <button type="button" class="emergency-proto-btn" data-open-type="tip" data-open-id="${escapeHtml(p.id)}">
+            <strong>${escapeHtml(p.title)}</strong>
+            <span>${escapeHtml(p.sub)}</span>
+          </button>
+        `).join("")}
+      </div>
+      <div class="crosslink-wrap" style="margin-top:10px;">
+        <button type="button" class="crosslink-btn" style="width:100%;justify-content:center;" data-open-type="tip" data-open-id="first-aid-fever-dengue">
+          ${ICONS.link}<span>Hướng dẫn hạ sốt &amp; Dấu hiệu cảnh báo Sốt xuất huyết</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="emergencyFeverWrap">
+      ${feverToolHtml}
+    </div>
+  `;
+}
+
 function renderDiseaseDetail(d) {
   const nutrients = (d.relatedNutrients || []).map(findNutrient).filter(Boolean);
   const tips = (d.relatedTips || []).map(findTip).filter(Boolean);
@@ -276,17 +344,40 @@ function renderDiseaseDetail(d) {
     <h2 class="detail-heading">${escapeHtml(d.name)}</h2>
     <p class="detail-en">${escapeHtml(d.enName)} (${escapeHtml(d.icd)})</p>
     <div class="row-meta-line" style="margin-top:0;">
-      <span class="badge badge-neutral">${escapeHtml(d.system)}</span>
+      <span class="badge badge-neutral" style="display:inline-flex;align-items:center;gap:4px;">${typeof getSystemIconSvg === "function" ? getSystemIconSvg(d.system) : ""}${escapeHtml(d.system)}</span>
       <span class="badge badge-neutral">${escapeHtml(d.prevalenceLevel)}</span>
       ${evidenceBadgeHtml(d.evidenceGrade)}
     </div>
+    ${d.evidenceDetails ? `<p class="calc-note" style="margin:6px 0 0;"><strong>Phân tầng bằng chứng:</strong> ${escapeHtml(d.evidenceDetails)}</p>` : ""}
 
-    <div class="red-flag-box" role="alert">
-      <h3 class="red-flag-title">${ICONS.alertRed} Dấu hiệu cảnh báo đỏ (Khám ngay / Gọi 115)</h3>
-      <ul class="detail-list">
-        ${redFlags.map(f => `<li>${escapeHtml(f)}</li>`).join("")}
+    <div class="tldr-card" aria-label="Tóm tắt 30 giây">
+      <h3 class="tldr-title">Tóm tắt nhanh 30 giây</h3>
+      <ul class="tldr-list">
+        ${diagnostics[0] ? `<li><strong>Chẩn đoán cốt lõi:</strong> ${escapeHtml(diagnostics[0])}</li>` : ""}
+        ${mgmtList[0] ? `<li><strong>Xử trí nền tảng:</strong> ${escapeHtml(mgmtList[0])}</li>` : ""}
+        ${redFlags[0] ? `<li><strong>Cảnh báo đi cấp cứu:</strong> ${escapeHtml(redFlags[0])}</li>` : ""}
       </ul>
     </div>
+
+    ${(() => {
+      const rf = splitRedFlagsByUrgency(redFlags);
+      return `
+        <div class="red-flag-box" role="alert">
+          <h3 class="red-flag-title">${ICONS.alertRed} Gọi 115 / Cấp cứu ngay</h3>
+          <ul class="detail-list">
+            ${rf.urgent.map(f => `<li>${escapeHtml(f)}</li>`).join("")}
+          </ul>
+        </div>
+        ${rf.soon.length ? `
+          <div class="red-flag-soon-box">
+            <h3 class="red-flag-soon-title">Khám sớm trong 24–48 giờ nếu có</h3>
+            <ul class="detail-list">
+              ${rf.soon.map(f => `<li>${escapeHtml(f)}</li>`).join("")}
+            </ul>
+          </div>
+        ` : ""}
+      `;
+    })()}
 
     <div class="detail-block">
       <h3 class="detail-block-title">Độ phổ biến &amp; Dịch tễ học</h3>
@@ -295,18 +386,20 @@ function renderDiseaseDetail(d) {
       <p class="detail-p"><strong>Nhóm nguy cơ &amp; xu hướng:</strong> ${escapeHtml(d.epidemiology && d.epidemiology.riskGroups)}</p>
     </div>
 
-    <div class="detail-block">
-      <h3 class="detail-block-title">Cơ chế bệnh sinh &amp; Lý do mắc phải</h3>
-      <p class="detail-p">${escapeHtml(d.pathogenesis)}</p>
-      <p class="detail-p" style="margin-top:12px;"><strong>Yếu tố không thể thay đổi:</strong></p>
-      <ul class="detail-list">
-        ${nonMod.map(x => `<li>${escapeHtml(x)}</li>`).join("")}
-      </ul>
-      <p class="detail-p" style="margin-top:12px;"><strong>Yếu tố có thể thay đổi:</strong></p>
-      <ul class="detail-list">
-        ${mod.map(x => `<li>${escapeHtml(x)}</li>`).join("")}
-      </ul>
-    </div>
+    <details class="detail-accordion">
+      <summary>Cơ chế bệnh sinh &amp; Yếu tố nguy cơ</summary>
+      <div class="accordion-body">
+        <p class="detail-p" style="margin-top:10px;">${escapeHtml(d.pathogenesis)}</p>
+        <p class="detail-p" style="margin-top:12px;"><strong>Yếu tố không thể thay đổi:</strong></p>
+        <ul class="detail-list">
+          ${nonMod.map(x => `<li>${escapeHtml(x)}</li>`).join("")}
+        </ul>
+        <p class="detail-p" style="margin-top:12px;"><strong>Yếu tố có thể thay đổi:</strong></p>
+        <ul class="detail-list">
+          ${mod.map(x => `<li>${escapeHtml(x)}</li>`).join("")}
+        </ul>
+      </div>
+    </details>
 
     <div class="detail-block">
       <h3 class="detail-block-title">Triệu chứng điển hình</h3>
@@ -332,15 +425,17 @@ function renderDiseaseDetail(d) {
     ` : ""}
 
     ${(Array.isArray(d.myths) && d.myths.length) ? `
-      <div class="detail-block">
-        <h3 class="detail-block-title">Hiểu lầm phổ biến cần tránh</h3>
-        ${d.myths.map(item => `
-          <div class="myth-item">
-            <p class="myth-line"><span class="myth-tag">Hiểu lầm:</span> ${escapeHtml(item.myth)}</p>
-            <p class="fact-line"><span class="fact-tag">Thực chứng:</span> ${escapeHtml(item.fact || item.truth)}</p>
-          </div>
-        `).join("")}
-      </div>
+      <details class="detail-accordion">
+        <summary>Hiểu lầm phổ biến cần tránh (${d.myths.length})</summary>
+        <div class="accordion-body" style="padding-top:10px;">
+          ${d.myths.map(item => `
+            <div class="myth-item">
+              <p class="myth-line"><span class="myth-tag">Hiểu lầm:</span> ${escapeHtml(item.myth)}</p>
+              <p class="fact-line"><span class="fact-tag">Thực chứng:</span> ${escapeHtml(item.fact || item.truth)}</p>
+            </div>
+          `).join("")}
+        </div>
+      </details>
     ` : ""}
 
     ${d.homeMonitoring ? `
@@ -633,6 +728,8 @@ function renderTipDetail(t) {
       ${evidenceBadgeHtml(t.evidenceGrade)}
     </div>
 
+    ${typeof renderFirstAidDiagram === "function" ? renderFirstAidDiagram(t.id) : ""}
+
     ${(t.isEmergency && t.emergencyRule) ? `
       <div class="red-flag-box" role="alert">
         <h3 class="red-flag-title">${ICONS.alertRed} Khi nào cần đi cấp cứu ngay / Gọi 115</h3>
@@ -907,5 +1004,55 @@ function renderHistorySheet() {
     </div>
     ${chipsHtml}
     ${bodyHtml}
+  `;
+}
+
+function renderLabDetail(lab) {
+  const diseases = (lab.relatedDiseases || []).map(findDisease).filter(Boolean);
+  return `
+    <h2 class="detail-heading">${escapeHtml(lab.shortName)} — ${escapeHtml(lab.name)}</h2>
+    <div class="row-meta-line" style="margin-top:6px;">
+      <span class="badge badge-neutral">${escapeHtml(lab.group)}</span>
+      <span class="badge badge-grade-a tabular">Đơn vị: ${escapeHtml(lab.unit)}</span>
+    </div>
+
+    <div class="tldr-card">
+      <h3 class="tldr-title">Khoảng tham chiếu phổ biến tại Việt Nam</h3>
+      <p class="detail-p tabular" style="margin:0;font-weight:700;">${escapeHtml(lab.refRange)}</p>
+      <p class="calc-note" style="margin-top:6px;">Mỗi phòng xét nghiệm và hệ máy có khoảng tham chiếu riêng — luôn đối chiếu cột "Trị số bình thường" in trên tờ kết quả của bạn.</p>
+    </div>
+
+    <div class="red-flag-box" role="alert">
+      <h3 class="red-flag-title">${ICONS.alertRed} Ngưỡng cần đi khám sớm / cấp cứu</h3>
+      <p class="detail-p" style="margin:0;">${escapeHtml(lab.urgentThreshold)}</p>
+    </div>
+
+    <div class="detail-block">
+      <h3 class="detail-block-title">Ý nghĩa khi TĂNG cao (hoặc Dương tính)</h3>
+      <p class="detail-p">${escapeHtml(lab.highMeaning)}</p>
+    </div>
+
+    <div class="detail-block">
+      <h3 class="detail-block-title">Ý nghĩa khi GIẢM thấp (hoặc Âm tính)</h3>
+      <p class="detail-p">${escapeHtml(lab.lowMeaning)}</p>
+    </div>
+
+    <div class="caution-box">
+      <h3 class="caution-title">Lỗi chuẩn bị mẫu thường gặp gây sai lệch</h3>
+      <p class="detail-p" style="margin:0;">${escapeHtml(lab.prepMistakes)}</p>
+    </div>
+
+    ${diseases.length ? `
+      <div class="detail-block">
+        <h3 class="detail-block-title">Bệnh lý liên quan</h3>
+        <div class="crosslink-wrap">
+          ${diseases.map(d => `<button type="button" class="crosslink-btn" data-open-type="disease" data-open-id="${escapeHtml(d.id)}">${ICONS.link}<span>${escapeHtml(d.name)}</span></button>`).join("")}
+        </div>
+      </div>
+    ` : ""}
+
+    <div class="source-footer">
+      <strong>Nguồn tham chiếu:</strong> ${escapeHtml(lab.sources)}
+    </div>
   `;
 }

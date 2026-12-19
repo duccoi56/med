@@ -4,12 +4,14 @@ let _diseaseMap = new Map();
 let _nutrientMap = new Map();
 let _tipMap = new Map();
 let _drugMap = new Map();
+let _labMap = new Map();
 
 function syncCrossLinks() {
   _diseaseMap = new Map(DISEASES.map(d => [d.id, d]));
   _nutrientMap = new Map(NUTRIENTS.map(n => [n.id, n]));
   _tipMap = new Map(TIPS.map(t => [t.id, t]));
   _drugMap = new Map(DRUG_INTERACTIONS.map(dr => [dr.id, dr]));
+  if (typeof LAB_TESTS !== "undefined") _labMap = new Map(LAB_TESTS.map(l => [l.id, l]));
 
   DISEASES.forEach(d => {
     if (!Array.isArray(d.relatedNutrients)) d.relatedNutrients = [];
@@ -33,9 +35,17 @@ function syncCrossLinks() {
   NUTRIENTS.forEach(n => {
     if (!Array.isArray(n.relatedDrugs)) n.relatedDrugs = [];
     if (!Array.isArray(n.relatedDiseases)) n.relatedDiseases = [];
+    if (!Array.isArray(n.relatedTips)) n.relatedTips = [];
     n.relatedDiseases.forEach(did => {
       const d = _diseaseMap.get(did);
       if (d && !d.relatedNutrients.includes(n.id)) d.relatedNutrients.push(n.id);
+    });
+    n.relatedTips.forEach(tid => {
+      const t = _tipMap.get(tid);
+      if (t) {
+        if (!Array.isArray(t.relatedNutrients)) t.relatedNutrients = [];
+        if (!t.relatedNutrients.includes(n.id)) t.relatedNutrients.push(n.id);
+      }
     });
   });
 
@@ -54,6 +64,7 @@ function syncCrossLinks() {
   TIPS.forEach(t => {
     if (!Array.isArray(t.relatedDrugs)) t.relatedDrugs = [];
     if (!Array.isArray(t.relatedDiseases)) t.relatedDiseases = [];
+    if (!Array.isArray(t.relatedNutrients)) t.relatedNutrients = [];
     t.relatedDiseases.forEach(did => {
       const d = _diseaseMap.get(did);
       if (d && !d.relatedTips.includes(t.id)) d.relatedTips.push(t.id);
@@ -61,6 +72,23 @@ function syncCrossLinks() {
     t.relatedDrugs.forEach(drid => {
       const dr = _drugMap.get(drid);
       if (dr && !dr.relatedTips.includes(t.id)) dr.relatedTips.push(t.id);
+    });
+    t.relatedNutrients.forEach(nid => {
+      const n = _nutrientMap.get(nid);
+      if (n) {
+        if (!Array.isArray(n.relatedTips)) n.relatedTips = [];
+        if (!n.relatedTips.includes(t.id)) n.relatedTips.push(t.id);
+      }
+    });
+  });
+
+  DISEASES.forEach(d => {
+    d.relatedDrugs.forEach(drid => {
+      const dr = _drugMap.get(drid);
+      if (dr) {
+        if (!Array.isArray(dr.relatedDiseases)) dr.relatedDiseases = [];
+        if (!dr.relatedDiseases.includes(d.id)) dr.relatedDiseases.push(d.id);
+      }
     });
   });
 
@@ -103,6 +131,12 @@ const state = {
   nutrientGoal: "Tất cả mục tiêu",
   tipSubView: "protocols", // "protocols" | "screening" | "tools"
   tipPillar: "Tất cả",
+  labGroup: "Tất cả",
+  otcGroup: "children",
+  painZone: "epigastric",
+  screeningSubView: "map",
+  medCabinet: [],
+  multiChecker: { drugIds: ["drug-acei-arb", "drug-nsaids"], nutrientIds: [] },
   screeningSex: "female", // "female" | "male"
   screeningAge: "40-49", // "18-39" | "40-49" | "50-64" | "65+"
   screeningRisk: "none", // "none" | "pregnancy" | "hbv-chronic" | "smoker-20py" | "family-cancer-cvd"
@@ -130,6 +164,7 @@ const state = {
     waterActivityMin: 30
   },
   findrisc: {
+    thresholdMode: "asian",
     activityDaily: "yes",
     vegDaily: "yes",
     bpMeds: "no",
@@ -281,6 +316,7 @@ function findDisease(id) { return _diseaseMap.size ? _diseaseMap.get(id) : DISEA
 function findNutrient(id) { return _nutrientMap.size ? _nutrientMap.get(id) : NUTRIENTS.find(n => n.id === id); }
 function findTip(id) { return _tipMap.size ? _tipMap.get(id) : TIPS.find(t => t.id === id); }
 function findDrug(id) { return _drugMap.size ? _drugMap.get(id) : DRUG_INTERACTIONS.find(dr => dr.id === id); }
+function findLab(id) { return _labMap.size ? _labMap.get(id) : (typeof LAB_TESTS !== "undefined" ? LAB_TESTS.find(l => l.id === id) : null); }
 
 function isValidHistoryEntity(type, id) {
   if (typeof id !== "string" || !id) return false;
@@ -455,4 +491,38 @@ function recordRecentSearch(query) {
 function clearRecentSearches() {
   state.recentSearches = [];
   saveRecentSearches();
+}
+
+const LAST_BACKUP_STORAGE_KEY = "ykhoa_thuc_chung_last_backup_v2";
+function getLastBackupAt() {
+  try {
+    const raw = localStorage.getItem(LAST_BACKUP_STORAGE_KEY);
+    return raw ? Number(raw) : 0;
+  } catch (e) { return 0; }
+}
+function setLastBackupAt(ts) {
+  try {
+    localStorage.setItem(LAST_BACKUP_STORAGE_KEY, String(ts || Date.now()));
+  } catch (e) {}
+}
+
+// Bộ 12 biểu tượng SVG chuyên khoa nét mảnh (1.6px) — v3.0.0
+function getSystemIconSvg(system) {
+  const paths = {
+    "Tim mạch – Chuyển hóa": '<path d="M12 20s-7-4.5-7-9.5A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.5C19 15.5 12 20 12 20z"/>',
+    "Tiêu hóa": '<path d="M9 4v4c0 2-3 3-3 6.5A4.5 4.5 0 0 0 10.5 19h2A4.5 4.5 0 0 0 17 14.5c0-2.5-1.8-4.5-4-4.5"/>',
+    "Hô hấp – Miễn dịch": '<path d="M12 4v10M12 9c-3 0-6 2-6 6v3h4v-5M12 9c3 0 6 2 6 6v3h-4v-5"/>',
+    "Cơ xương khớp": '<path d="M7 5a2 2 0 1 0 3 2.5L14 16.5a2 2 0 1 0 3 2.5"/>',
+    "Thần kinh – Giấc ngủ": '<circle cx="12" cy="12" r="7.5"/><path d="M9 10.5c1-1.5 5-1.5 6 0M9.5 14.5h5"/>',
+    "Da liễu & Huyết học": '<path d="M12 3.5C8.5 8 6.5 11.2 6.5 14a5.5 5.5 0 0 0 11 0c0-2.8-2-6-5.5-10.5z"/>',
+    "Nội tiết – Tuyến giáp": '<path d="M12 5v14M7 9c0-2 2.5-2 5 0 2.5-2 5-2 5 0s-1.5 5-5 5-5-3-5-5z"/>',
+    "Thận – Tiết niệu": '<path d="M8.5 5.5C5.5 5.5 4 8.5 4 12s1.5 6.5 4.5 6.5c2 0 2.5-1.8 2.5-3.5s-.8-2.2-1.5-3 .5-2.5 1.5-3c0-1.8-.5-3.5-2.5-3.5zM15.5 5.5c3 0 4.5 3 4.5 6.5s-1.5 6.5-4.5 6.5"/>',
+    "Truyền nhiễm phổ biến": '<circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+    "Sinh sản – Lão khoa": '<circle cx="12" cy="9" r="4.5"/><path d="M12 13.5V21M9 17.5h6"/>',
+    "Nhi khoa": '<circle cx="12" cy="8.5" r="3.5"/><path d="M6 19.5a6 6 0 0 1 12 0"/>',
+    "TMH – Mắt – Răng miệng": '<path d="M2.5 12s3.5-5.5 9.5-5.5S21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/>'
+  };
+  const p = paths[system];
+  if (!p) return "";
+  return `<svg class="sys-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 }

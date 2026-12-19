@@ -77,6 +77,10 @@ function buildSearchIndex() {
         dr.name, dr.examples, dr.category, dr.severity,
         dr.summary, toSearchChunk(dr.avoidList), dr.spacingRule, dr.depletionRisk
       ].join(" "))
+    })),
+    labs: (typeof LAB_TESTS !== "undefined" ? LAB_TESTS : []).map(l => ({
+      item: l,
+      hay: normalizeText([l.shortName, l.name, l.group, l.refRange, l.highMeaning, l.lowMeaning, l.urgentThreshold].join(" "))
     }))
   };
 }
@@ -207,8 +211,9 @@ function renderSearchResults(rawQuery) {
   const nMatches = _searchIndex.nutrients.filter(x => matchesAnyTerm(x.hay, terms)).map(x => x.item);
   const tMatches = _searchIndex.tips.filter(x => matchesAnyTerm(x.hay, terms)).map(x => x.item);
   const drMatches = _searchIndex.drugs.filter(x => matchesAnyTerm(x.hay, terms)).map(x => x.item);
+  const labMatches = (_searchIndex.labs || []).filter(x => matchesAnyTerm(x.hay, terms)).map(x => x.item);
 
-  const total = dMatches.length + nMatches.length + drMatches.length + tMatches.length;
+  const total = dMatches.length + nMatches.length + drMatches.length + tMatches.length + labMatches.length;
   if (total === 0) {
     return `
       <div class="empty-state">
@@ -224,7 +229,8 @@ function renderSearchResults(rawQuery) {
     _searchIndex.diseases.filter(x => x.hay.includes(primary)).length +
     _searchIndex.nutrients.filter(x => x.hay.includes(primary)).length +
     _searchIndex.tips.filter(x => x.hay.includes(primary)).length +
-    _searchIndex.drugs.filter(x => x.hay.includes(primary)).length;
+    _searchIndex.drugs.filter(x => x.hay.includes(primary)).length +
+    (_searchIndex.labs || []).filter(x => x.hay.includes(primary)).length;
 
   const synonymBanner = expandedAliases.length > 0 && total > directCount
     ? `<div class="synonym-hint">Đã mở rộng từ đồng nghĩa cho "<strong>${escapeHtml(rawQuery)}</strong>": ${escapeHtml(expandedAliases.slice(0, 4).join(", "))}</div>`
@@ -247,6 +253,10 @@ function renderSearchResults(rawQuery) {
     ${drMatches.length ? `
       <div class="section-header"><h3 class="section-title" style="font-size:15px;">Tương tác thuốc &amp; vi chất</h3><span class="section-count">${drMatches.length}</span></div>
       <div class="ios-group">${drMatches.map(renderDrugRow).join("")}</div>
+    ` : ""}
+    ${labMatches.length ? `
+      <div class="section-header"><h3 class="section-title" style="font-size:15px;">Sổ tay Xét nghiệm</h3><span class="section-count">${labMatches.length}</span></div>
+      <div class="lab-card-list">${labMatches.map(renderLabRow).join("")}</div>
     ` : ""}
     ${tMatches.length ? `
       <div class="section-header"><h3 class="section-title" style="font-size:15px;">Giao thức thực hành</h3><span class="section-count">${tMatches.length}</span></div>

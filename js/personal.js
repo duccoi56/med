@@ -27,7 +27,9 @@ function loadUserProfile() {
 }
 
 function mapAgeToScreeningBucket(age) {
-  const a = Number(age) || 35;
+  const a = Number(age);
+  if (!Number.isFinite(a) || a <= 0) return "18-39";
+  if (a < 18) return "0-17";
   if (a < 40) return "18-39";
   if (a < 50) return "40-49";
   if (a < 65) return "50-64";
@@ -351,7 +353,8 @@ function renderVitalsTrackerTool() {
       latestBadgeHtml = `<div class="${c.red ? "red-flag-box" : "info-callout"}" style="margin:10px 0;"><p class="detail-p tabular" style="margin:0;"><strong>Mới nhất:</strong> ${latest.sys}/${latest.dia} mmHg — ${escapeHtml(c.label)}</p></div>`;
     } else if (vType === "glucose") {
       const c = classifyGlucose(latest.val, latest.timing);
-      latestBadgeHtml = `<div class="${c.red ? "red-flag-box" : "info-callout"}" style="margin:10px 0;"><p class="detail-p tabular" style="margin:0;"><strong>Mới nhất:</strong> ${latest.val} mmol/L — ${escapeHtml(c.label)}</p></div>`;
+      const gluGauge = typeof renderGlucoseGaugeSvg === "function" ? renderGlucoseGaugeSvg(latest.val, latest.timing) : "";
+      latestBadgeHtml = `<div class="${c.red ? "red-flag-box" : "info-callout"}" style="margin:10px 0;"><p class="detail-p tabular" style="margin:0;"><strong>Mới nhất:</strong> ${latest.val} mmol/L — ${escapeHtml(c.label)}</p>${gluGauge}</div>`;
     } else {
       const h = (state.profile && state.profile.heightCm) || 165;
       const bmi = (latest.val / ((h / 100) ** 2)).toFixed(1);
@@ -576,4 +579,171 @@ function resetPrevisitDraft() {
   state.previsit = { diseaseId: "", checkedSymptoms: [], customSymptoms: "", medsText: "", checkedQuestions: [], customQuestion: "" };
   savePrevisitDraft();
   showToast("Đã làm mới phiếu đi khám");
+}
+
+function buildPrevisitPrintHtml() {
+  const pv = state.previsit || loadPrevisitDraft();
+  const d = pv.diseaseId ? findDisease(pv.diseaseId) : null;
+  const p = state.profile || loadUserProfile();
+  const bpEntries = (state.vitalsLog || []).filter(x => x.type === "bp").slice(0, 14);
+  const gluEntries = (state.vitalsLog || []).filter(x => x.type === "glucose").slice(0, 10);
+
+  let bpSummary = "Chưa ghi nhận";
+  if (bpEntries.length) {
+    const avgSys = Math.round(bpEntries.reduce((a, b) => a + b.sys, 0) / bpEntries.length);
+    const avgDia = Math.round(bpEntries.reduce((a, b) => a + b.dia, 0) / bpEntries.length);
+    const latest = bpEntries[0];
+    bpSummary = `Gần nhất ${latest.sys}/${latest.dia} mmHg (${formatVitalShortDate(latest.ts)}) · TB ${bpEntries.length} lần: ${avgSys}/${avgDia} mmHg`;
+  }
+  let gluSummary = "Chưa ghi nhận";
+  if (gluEntries.length) {
+    const latestG = gluEntries[0];
+    gluSummary = `Gần nhất ${latestG.val} mmol/L (${Math.round(latestG.val * 18)} mg/dL, ${latestG.timing === "postmeal" ? "sau ăn 2h" : "lúc đói"}, ${formatVitalShortDate(latestG.ts)})`;
+  }
+
+  const symList = [...(pv.checkedSymptoms || [])];
+  if (pv.customSymptoms && pv.customSymptoms.trim()) symList.push(pv.customSymptoms.trim());
+  const qList = [...(pv.checkedQuestions || [])];
+  if (pv.customQuestion && pv.customQuestion.trim()) qList.push(pv.customQuestion.trim());
+  const meds = pv.medsText && pv.medsText.trim() ? pv.medsText.trim() : "Không dùng / Chưa ghi nhận";
+
+  return `
+    <div class="print-doc-header">
+      <h1 class="print-doc-title">PHIẾU TÓM TẮT MANG ĐI KHÁM BÁC SĨ</h1>
+      <p class="print-doc-meta">Y Khoa Thực Chứng · Chuẩn bị lúc ${escapeHtml(formatVitalDateTime(Date.now()))}${d ? ` · Quan tâm: ${escapeHtml(d.name)} (${escapeHtml(d.icd)})` : ""}</p>
+    </div>
+    <div class="print-grid">
+      <div><strong>Hồ sơ cơ bản:</strong> ${p.saved ? `${p.sex === "male" ? "Nam" : "Nữ"}, ${escapeHtml(p.age)} tuổi · ${escapeHtml(p.heightCm)} cm · ${escapeHtml(p.weightKg)} kg` : "Chưa thiết lập"}</div>
+      <div><strong>Huyết áp tự đo:</strong> ${escapeHtml(bpSummary)}</div>
+      <div style="grid-column:span 2;"><strong>Đường huyết tự đo:</strong> ${escapeHtml(gluSummary)}</div>
+    </div>
+    <div class="print-section">
+      <h3>1. Triệu chứng đang gặp</h3>
+      ${symList.length ? `<ul>${symList.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>` : `<p style="margin:0;">Chưa ghi nhận triệu chứng cụ thể.</p>`}
+    </div>
+    <div class="print-section">
+      <h3>2. Thuốc &amp; Thực phẩm bổ sung đang dùng</h3>
+      <p style="margin:0;white-space:pre-line;">${escapeHtml(meds)}</p>
+    </div>
+    <div class="print-section">
+      <h3>3. Câu hỏi muốn trao đổi với bác sĩ</h3>
+      ${qList.length ? `<ol>${qList.map(q => `<li>${escapeHtml(q)}</li>`).join("")}</ol>` : `<p style="margin:0;">Chưa chọn câu hỏi.</p>`}
+    </div>
+    <div class="print-footer">
+      Tài liệu do người bệnh tự ghi nhận tại nhà bằng ứng dụng Y Khoa Thực Chứng (v${typeof APP_CLIENT_VERSION !== "undefined" ? APP_CLIENT_VERSION : "3.0.1"}) nhằm hỗ trợ trao đổi với bác sĩ, không thay thế hồ sơ bệnh án hay chẩn đoán chuyên khoa.
+    </div>
+  `;
+}
+
+
+// =========================================================================
+// 4. TỦ THUỐC GIA ĐÌNH & NHẮC HẠN DÙNG (LOCAL-FIRST — v3.0.0)
+// =========================================================================
+const MED_CABINET_STORAGE_KEY = "ykhoa_thuc_chung_medcabinet_v1";
+
+function loadMedCabinet() {
+  try {
+    const raw = localStorage.getItem(MED_CABINET_STORAGE_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(x => x && typeof x.name === "string" && x.name.trim()).slice(0, 60);
+  } catch (e) { return []; }
+}
+
+function saveMedCabinet() {
+  try {
+    localStorage.setItem(MED_CABINET_STORAGE_KEY, JSON.stringify(state.medCabinet || []));
+  } catch (e) {}
+}
+
+function addMedCabinetItem(name, note, expiryDate) {
+  const cleanName = String(name || "").trim();
+  if (!cleanName) return false;
+  if (!Array.isArray(state.medCabinet)) state.medCabinet = [];
+  state.medCabinet.unshift({
+    id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    name: cleanName,
+    note: String(note || "").trim(),
+    expiryDate: String(expiryDate || "").trim()
+  });
+  saveMedCabinet();
+  return true;
+}
+
+function deleteMedCabinetItem(id) {
+  state.medCabinet = (state.medCabinet || []).filter(x => x.id !== id);
+  saveMedCabinet();
+  showToast("Đã xóa thuốc khỏi Tủ thuốc gia đình");
+}
+
+function getExpiryStatus(expiryDate) {
+  if (!expiryDate) return { cls: "badge-neutral", label: "Chưa ghi HSD", urgent: false };
+  const exp = new Date(expiryDate + "T23:59:59");
+  if (Number.isNaN(exp.getTime())) return { cls: "badge-neutral", label: expiryDate, urgent: false };
+  const now = Date.now();
+  if (exp.getTime() < now) {
+    const overdue = Math.max(1, Math.ceil((now - exp.getTime()) / 86400000));
+    return { cls: "badge-red", label: `Đã hết hạn (${overdue} ngày)`, urgent: true };
+  }
+  const days = Math.ceil((exp.getTime() - now) / 86400000);
+  if (days <= 30) return { cls: "badge-grade-b", label: `Sắp hết hạn (còn ${days} ngày)`, urgent: true };
+  return { cls: "badge-grade-a", label: `HSD: ${expiryDate} (còn ${days} ngày)`, urgent: false };
+}
+
+function renderMedCabinetSection() {
+  const items = state.medCabinet || [];
+  const warningCount = items.filter(x => getExpiryStatus(x.expiryDate).urgent).length;
+  return `
+    <div class="section-header" style="margin-top:22px;">
+      <h2 class="section-title">Tủ thuốc gia đình &amp; Hạn dùng</h2>
+      <span class="section-count">${items.length} món${warningCount ? ` · ${warningCount} cảnh báo` : ""}</span>
+    </div>
+    <div class="calc-block" style="margin-top:0;">
+      <p class="calc-desc" style="margin-bottom:10px;">Lưu thuốc thiết yếu sẵn có tại nhà kèm ngày hết hạn; ứng dụng tự gắn cảnh báo vàng khi còn &lt;30 ngày và đỏ khi đã quá hạn.</p>
+      <div class="chip-scroller" style="margin-bottom:10px;" aria-label="Gợi ý nhanh tủ thuốc gia đình">
+        <button type="button" class="chip-btn" data-preset-med="Oresol 245 mOsm/L (gói pha 200ml)">+ Oresol WHO</button>
+        <button type="button" class="chip-btn" data-preset-med="Paracetamol đơn chất (Hạ sốt)">+ Paracetamol</button>
+        <button type="button" class="chip-btn" data-preset-med="Nước muối sinh lý 0,9% (NaCl)">+ Nước muối 0,9%</button>
+        <button type="button" class="chip-btn" data-preset-med="Nhiệt kế điện tử &amp; Băng gạc vô trùng">+ Nhiệt kế / Gạc</button>
+      </div>
+      <div class="calc-grid">
+        <label class="calc-field" style="grid-column:span 2;">
+          <span>Tên thuốc / Vật tư y tế</span>
+          <input id="medNameInput" type="text" class="calc-input" placeholder="Ví dụ: Paracetamol 500mg, Oresol, Thuốc huyết áp...">
+        </label>
+        <label class="calc-field">
+          <span>Hạn sử dụng (HSD)</span>
+          <input id="medExpiryInput" type="date" class="calc-input tabular">
+        </label>
+        <label class="calc-field">
+          <span>Ghi chú / Liều</span>
+          <input id="medNoteInput" type="text" class="calc-input" placeholder="Ví dụ: 1 viên khi sốt">
+        </label>
+      </div>
+      <button type="button" class="action-btn primary" id="addMedCabinetBtn" style="width:100%;margin-top:10px;">+ Thêm vào Tủ thuốc gia đình</button>
+
+      ${items.length ? `
+        <div class="med-card-list" style="margin-top:12px;">
+          ${items.map(item => {
+            const st = getExpiryStatus(item.expiryDate);
+            return `
+              <div class="med-card">
+                <div style="flex:1;min-width:0;">
+                  <div class="row-title">${escapeHtml(item.name)}</div>
+                  ${item.note ? `<div class="row-sub">${escapeHtml(item.note)}</div>` : ""}
+                  <div class="row-meta-line" style="margin-top:4px;">
+                    <span class="badge ${st.cls} tabular">${escapeHtml(st.label)}</span>
+                  </div>
+                </div>
+                <button type="button" class="history-remove-btn" data-delete-med-id="${escapeHtml(item.id)}" aria-label="Xóa khỏi tủ thuốc">
+                  ${ICONS.closeSmall}
+                </button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      ` : `<p class="history-count-text" style="margin:10px 0 0;text-align:center;">Chưa có thuốc nào trong tủ thuốc gia đình.</p>`}
+    </div>
+  `;
 }

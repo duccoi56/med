@@ -13,14 +13,14 @@
 
     .section-title {
       margin: 0;
-      font-size: 18px;
+      font-size: calc(18px * var(--text-scale));
       font-weight: 600;
       letter-spacing: -0.015em;
       color: var(--text-primary);
     }
 
     .section-count {
-      font-size: 13px;
+      font-size: calc(13px * var(--text-scale));
       font-weight: 500;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
@@ -50,7 +50,7 @@
 
     .disclaimer-text {
       margin: 0;
-      font-size: 13.5px;
+      font-size: calc(13.5px * var(--text-scale));
       line-height: 1.5;
       color: var(--text-secondary);
     }
@@ -106,7 +106,7 @@
     }
 
     .row-title {
-      font-size: 16px;
+      font-size: max(16px, calc(16px * var(--text-scale)));
       font-weight: 600;
       line-height: 1.35;
       color: var(--text-primary);
@@ -114,7 +114,7 @@
     }
 
     .row-sub {
-      font-size: 13.5px;
+      font-size: calc(13.5px * var(--text-scale));
       line-height: 1.45;
       color: var(--text-secondary);
       margin: 3px 0 0;
@@ -147,7 +147,7 @@
       gap: 4px;
       padding: 2px 8px;
       border-radius: 6px;
-      font-size: 12px;
+      font-size: calc(12px * var(--text-scale));
       font-weight: 600;
       line-height: 1.4;
       white-space: nowrap;
@@ -210,14 +210,14 @@
 
     .chip-btn {
       flex-shrink: 0;
-      min-height: 38px;
+      min-height: 44px;
       padding: 0 14px;
       border-radius: var(--radius-pill);
       border: 0.5px solid var(--border-hairline);
       background: var(--bg-surface);
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 14px;
+      font-size: calc(14px * var(--text-scale));
       font-weight: 500;
       cursor: pointer;
       transition: background-color 0.15s var(--ios-ease), color 0.15s var(--ios-ease), border-color 0.15s var(--ios-ease);
@@ -240,13 +240,13 @@
 
     .segment-btn {
       flex: 1;
-      min-height: 38px;
+      min-height: 44px;
       border: none;
       border-radius: 8.5px;
       background: transparent;
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 14px;
+      font-size: calc(14px * var(--text-scale));
       font-weight: 600;
       cursor: pointer;
       transition: background-color 0.15s var(--ios-ease), color 0.15s var(--ios-ease);
@@ -288,7 +288,7 @@
 
     .stat-num {
       display: block;
-      font-size: 22px;
+      font-size: calc(22px * var(--text-scale));
       font-weight: 700;
       color: var(--accent);
       line-height: 1.15;
@@ -298,7 +298,7 @@
     .stat-label {
       display: block;
       margin-top: 4px;
-      font-size: 12.5px;
+      font-size: calc(12.5px * var(--text-scale));
       font-weight: 500;
       color: var(--text-secondary);
       line-height: 1.3;
@@ -315,14 +315,14 @@
 
     .calc-title {
       margin: 0 0 4px;
-      font-size: 17px;
+      font-size: calc(17px * var(--text-scale));
       font-weight: 600;
       color: var(--text-primary);
     }
 
     .calc-desc {
       margin: 0 0 14px;
-      font-size: 13.5px;
+      font-size: calc(13.5px * var(--text-scale));
       color: var(--text-secondary);
     }
 
@@ -344,7 +344,7 @@
     }
 
     .form-label {
-      font-size: 13px;
+      font-size: calc(13px * var(--text-scale));
       font-weight: 500;
       color: var(--text-secondary);
     }
@@ -358,7 +358,7 @@
       background: var(--bg-app);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 16px;
+      font-size: max(16px, calc(16px * var(--text-scale)));
       font-variant-numeric: tabular-nums;
       appearance: none;
       -webkit-appearance: none;
@@ -387,7 +387,7 @@
     }
 
     .calc-value {
-      font-size: 24px;
+      font-size: calc(24px * var(--text-scale));
       font-weight: 700;
       color: var(--accent);
       font-variant-numeric: tabular-nums;
@@ -395,7 +395,7 @@
 
     .calc-note {
       margin: 8px 0 0;
-      font-size: 13px;
+      font-size: calc(13px * var(--text-scale));
       line-height: 1.5;
       color: var(--text-secondary);
     }
@@ -411,13 +411,13 @@
 
     .calc-sub-label {
       display: block;
-      font-size: 12.5px;
+      font-size: calc(12.5px * var(--text-scale));
       color: var(--text-secondary);
     }
 
     .calc-sub-val {
       display: block;
-      font-size: 16px;
+      font-size: max(16px, calc(16px * var(--text-scale)));
       font-weight: 600;
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
@@ -452,7 +452,7 @@
       background: transparent;
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 11px;
+      font-size: calc(11px * var(--text-scale));
       font-weight: 500;
       cursor: pointer;
       padding: 6px 2px;
@@ -475,7 +475,7 @@
       border-radius: 999px;
       background: var(--accent);
       color: #FFFFFF;
-      font-size: 10px;
+      font-size: calc(10px * var(--text-scale));
       font-weight: 700;
       display: none;
       align-items: center;
@@ -556,7 +556,7 @@
     .sheet-nav-title {
       flex: 1;
       text-align: center;
-      font-size: 15px;
+      font-size: calc(15px * var(--text-scale));
       font-weight: 600;
       color: var(--text-primary);
       white-space: nowrap;
@@ -576,7 +576,7 @@
     /* Detail Monograph Typography & Blocks */
     .detail-heading {
       margin: 0;
-      font-size: 24px;
+      font-size: calc(24px * var(--text-scale));
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.25;
@@ -585,7 +585,7 @@
 
     .detail-en {
       margin: 4px 0 12px;
-      font-size: 14px;
+      font-size: calc(14px * var(--text-scale));
       color: var(--text-secondary);
     }
 
@@ -599,7 +599,7 @@
 
     .detail-block-title {
       margin: 0 0 10px;
-      font-size: 15.5px;
+      font-size: calc(15.5px * var(--text-scale));
       font-weight: 600;
       color: var(--text-primary);
       display: flex;
@@ -609,7 +609,7 @@
 
     .detail-p {
       margin: 0 0 10px;
-      font-size: 15px;
+      font-size: calc(15px * var(--text-scale));
       line-height: 1.62;
       color: var(--text-primary);
     }
@@ -621,7 +621,7 @@
     .detail-list {
       margin: 0;
       padding-left: 18px;
-      font-size: 15px;
+      font-size: calc(15px * var(--text-scale));
       line-height: 1.6;
       color: var(--text-primary);
     }
@@ -641,7 +641,7 @@
 
     .red-flag-title {
       margin: 0 0 8px;
-      font-size: 15.5px;
+      font-size: calc(15.5px * var(--text-scale));
       font-weight: 700;
       color: var(--red);
       display: flex;
@@ -660,7 +660,7 @@
 
     .caution-title {
       margin: 0 0 8px;
-      font-size: 15.5px;
+      font-size: calc(15.5px * var(--text-scale));
       font-weight: 600;
       color: var(--amber);
       display: flex;
@@ -684,14 +684,14 @@
 
     .kv-label {
       display: block;
-      font-size: 12.5px;
+      font-size: calc(12.5px * var(--text-scale));
       color: var(--text-secondary);
       margin-bottom: 3px;
     }
 
     .kv-val {
       display: block;
-      font-size: 14.5px;
+      font-size: calc(14.5px * var(--text-scale));
       font-weight: 600;
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
@@ -701,7 +701,7 @@
     .food-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 14px;
+      font-size: calc(14px * var(--text-scale));
     }
 
     .food-table th {
@@ -710,7 +710,7 @@
       color: var(--text-secondary);
       padding: 8px 6px;
       border-bottom: 0.5px solid var(--border-hairline);
-      font-size: 13px;
+      font-size: calc(13px * var(--text-scale));
     }
 
     .food-table td {
@@ -750,14 +750,14 @@
 
     .myth-line {
       margin: 0 0 6px;
-      font-size: 14.5px;
+      font-size: calc(14.5px * var(--text-scale));
       line-height: 1.55;
       color: var(--text-secondary);
     }
 
     .fact-line {
       margin: 0;
-      font-size: 14.5px;
+      font-size: calc(14.5px * var(--text-scale));
       line-height: 1.6;
       color: var(--text-primary);
     }
@@ -777,7 +777,7 @@
       padding: 12px 14px;
       background: var(--bg-subtle);
       border-radius: 10px;
-      font-size: 13px;
+      font-size: calc(13px * var(--text-scale));
       line-height: 1.5;
       color: var(--text-secondary);
     }
@@ -794,14 +794,14 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      min-height: 38px;
+      min-height: 44px;
       padding: 6px 12px;
       border-radius: 10px;
       border: 0.5px solid var(--border-hairline);
       background: var(--bg-app);
       color: var(--accent);
       font-family: inherit;
-      font-size: 14px;
+      font-size: calc(14px * var(--text-scale));
       font-weight: 500;
       cursor: pointer;
       transition: background-color 0.12s var(--ios-ease);
@@ -823,7 +823,7 @@
       background: var(--bg-surface);
       color: var(--accent);
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: calc(14.5px * var(--text-scale));
       font-weight: 600;
       cursor: pointer;
     }
@@ -845,14 +845,14 @@
 
     .empty-title {
       margin: 12px 0 6px;
-      font-size: 16.5px;
+      font-size: calc(16.5px * var(--text-scale));
       font-weight: 600;
       color: var(--text-primary);
     }
 
     .empty-desc {
       margin: 0;
-      font-size: 14px;
+      font-size: calc(14px * var(--text-scale));
       color: var(--text-secondary);
       line-height: 1.5;
     }
@@ -867,7 +867,7 @@
       color: #FFFFFF;
       padding: 12px 16px;
       border-radius: 12px;
-      font-size: 14px;
+      font-size: calc(14px * var(--text-scale));
       font-weight: 500;
       text-align: center;
       opacity: 0;
@@ -899,7 +899,7 @@
     }
 
     .history-count-text {
-      font-size: 13px;
+      font-size: calc(13px * var(--text-scale));
       color: var(--text-secondary);
       margin: 0;
     }
@@ -909,7 +909,7 @@
       background: transparent;
       color: var(--danger);
       font-family: inherit;
-      font-size: 13px;
+      font-size: calc(13px * var(--text-scale));
       font-weight: 600;
       padding: 6px 10px;
       border-radius: 10px;
@@ -921,7 +921,7 @@
     }
 
     .history-group-title {
-      font-size: 12px;
+      font-size: calc(12px * var(--text-scale));
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -948,7 +948,7 @@
 
     .history-remove-btn {
       flex-shrink: 0;
-      width: 40px;
+      min-width: 44px;
       border: none;
       background: transparent;
       color: var(--text-tertiary);
@@ -964,7 +964,7 @@
     }
 
     .history-time {
-      font-size: 12px;
+      font-size: calc(12px * var(--text-scale));
       color: var(--text-tertiary);
       white-space: nowrap;
     }
@@ -1019,9 +1019,9 @@
     }
 
     .sheet-jump-chip {
-      min-height: 32px;
+      min-height: 44px;
       padding: 5px 12px;
-      font-size: 13px;
+      font-size: calc(13px * var(--text-scale));
       font-weight: 500;
     }
 
@@ -1045,7 +1045,7 @@
     }
 
     .recent-search-label {
-      font-size: 12px;
+      font-size: calc(12px * var(--text-scale));
       color: var(--text-tertiary);
       white-space: nowrap;
       flex-shrink: 0;
@@ -1056,7 +1056,7 @@
       background: var(--bg-surface);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: calc(12.5px * var(--text-scale));
       padding: 5px 10px;
       border-radius: 999px;
       white-space: nowrap;
@@ -1074,7 +1074,7 @@
       background: transparent;
       color: var(--text-tertiary);
       font-family: inherit;
-      font-size: 12px;
+      font-size: calc(12px * var(--text-scale));
       font-weight: 600;
       padding: 4px 6px;
       cursor: pointer;
@@ -1092,7 +1092,7 @@
     }
 
     .synonym-hint {
-      font-size: 12.5px;
+      font-size: calc(12.5px * var(--text-scale));
       color: var(--text-secondary);
       background: var(--accent-soft);
       border: 0.5px solid var(--border-hairline);
@@ -1103,7 +1103,7 @@
 
     /* Display Preferences Card inside Info Sheet */
     .pref-row-label {
-      font-size: 13px;
+      font-size: calc(13px * var(--text-scale));
       font-weight: 600;
       color: var(--text-secondary);
       margin: 10px 0 6px;
@@ -1116,7 +1116,7 @@
     }
 
     .font-scale-btn {
-      min-height: 40px;
+      min-height: 44px;
       border-radius: 10px;
       border: 1px solid var(--border-hairline);
       background: var(--bg-app);
@@ -1153,7 +1153,7 @@
       justify-content: center;
       gap: 14px;
       margin-top: 4px;
-      font-size: 11.5px;
+      font-size: calc(11.5px * var(--text-scale));
       color: var(--text-secondary);
     }
 
@@ -1230,7 +1230,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      font-size: 12.5px;
+      font-size: calc(12.5px * var(--text-scale));
       font-weight: 500;
       color: var(--text-secondary);
     }
@@ -1244,7 +1244,7 @@
       background: var(--bg-app);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 15px;
+      font-size: calc(15px * var(--text-scale));
       line-height: 1.35;
     }
 
@@ -1269,7 +1269,7 @@
     }
 
     .sheet-nav-actions .icon-btn {
-      min-width: 38px;
+      min-width: 44px;
       padding: 0 7px;
     }
 
@@ -1289,3 +1289,477 @@
       transform: scaleX(0);
       transition: transform 80ms linear;
     }
+
+/* =========================================================================
+   v2.15.0: Khẩn cấp 115, Tóm tắt 30 giây, Accordion, Cảnh báo 2 tầng & In A4
+   ========================================================================= */
+.emergency-header-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  gap: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--red-soft);
+  color: var(--red);
+  border: 1px solid var(--red-border);
+  font-size: calc(13px * var(--text-scale));
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.emergency-header-btn:active {
+  transform: scale(0.96);
+}
+
+.emergency-banner-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-group);
+  background: var(--red-soft);
+  border: 1px solid var(--red-border);
+  color: var(--red);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.emergency-banner-card:active {
+  transform: scale(0.985);
+}
+.emergency-banner-title {
+  font-size: calc(14.5px * var(--text-scale));
+  font-weight: 700;
+  color: var(--red);
+  line-height: 1.3;
+}
+.emergency-banner-sub {
+  font-size: calc(12.5px * var(--text-scale));
+  color: var(--text-secondary);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.emergency-call-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  border-radius: var(--radius-group);
+  background: #B42318;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: calc(16px * var(--text-scale));
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(180, 35, 24, 0.22);
+}
+.emergency-call-cta:active {
+  transform: scale(0.98);
+}
+.emergency-proto-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.emergency-proto-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 58px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  gap: 3px;
+}
+.emergency-proto-btn strong {
+  font-size: calc(13.5px * var(--text-scale));
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+.emergency-proto-btn span {
+  font-size: calc(11.5px * var(--text-scale));
+  color: var(--text-tertiary);
+  line-height: 1.25;
+}
+.emergency-proto-btn:active {
+  transform: scale(0.97);
+}
+
+/* Tóm tắt 30 giây (Clinical TL;DR) */
+.tldr-card {
+  background: var(--accent-soft);
+  border: 1px solid var(--border-hairline);
+  border-left: 3.5px solid var(--accent);
+  border-radius: var(--radius-group);
+  padding: 12px 14px;
+  margin: 14px 0;
+}
+.tldr-title {
+  font-size: calc(13.5px * var(--text-scale));
+  font-weight: 700;
+  color: var(--accent);
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.tldr-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tldr-list li {
+  font-size: calc(13.5px * var(--text-scale));
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.tldr-list li strong {
+  color: var(--accent);
+}
+
+/* Cảnh báo đỏ phân tầng (Khám sớm 24-48h) */
+.red-flag-soon-box {
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  border-radius: var(--radius-group);
+  padding: 12px 14px;
+  margin: 10px 0 14px;
+}
+.red-flag-soon-title {
+  font-size: calc(14px * var(--text-scale));
+  font-weight: 700;
+  color: var(--amber);
+  margin: 0 0 6px;
+}
+
+/* Accordion thu gọn mục chuyên sâu */
+details.detail-accordion {
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border-hairline);
+  border-radius: var(--radius-group);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+details.detail-accordion > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-size: calc(15px * var(--text-scale));
+  font-weight: 600;
+  color: var(--text-primary);
+  user-select: none;
+}
+details.detail-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+details.detail-accordion > summary::after {
+  content: "Xem";
+  font-size: calc(12px * var(--text-scale));
+  font-weight: 600;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+details.detail-accordion[open] > summary::after {
+  content: "Thu gọn";
+  color: var(--text-tertiary);
+}
+details.detail-accordion > .accordion-body {
+  padding: 0 14px 14px;
+  border-top: 0.5px solid var(--border-hairline);
+}
+
+/* Tối ưu vùng an toàn status bar iOS khi black-translucent */
+.app-header {
+  padding-top: max(12px, var(--safe-top));
+}
+
+/* Print-only A4 layout cho Phiếu đi khám */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 15mm;
+  }
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    font-size: 11pt !important;
+    line-height: 1.45 !important;
+  }
+  .viewport-host,
+  .app-shell {
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+  }
+  .app-header,
+  .main-scroll,
+  .tab-bar,
+  .sheet-backdrop,
+  .toast {
+    display: none !important;
+  }
+  body.printing-previsit .sheet-panel {
+    display: none !important;
+  }
+  #printArea.print-only {
+    display: block !important;
+    width: 100% !important;
+    color: #111827 !important;
+    background: #FFFFFF !important;
+  }
+  .print-doc-header {
+    border-bottom: 1.5pt solid #0E5A52;
+    padding-bottom: 8pt;
+    margin-bottom: 12pt;
+  }
+  .print-doc-title {
+    font-size: 16pt;
+    font-weight: 700;
+    color: #0E5A52;
+    margin: 0 0 3pt;
+  }
+  .print-doc-meta {
+    font-size: 9.5pt;
+    color: #4B5563;
+    margin: 0;
+  }
+  .print-section {
+    margin-bottom: 11pt;
+    break-inside: avoid;
+  }
+  .print-section h3 {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 5pt;
+    border-bottom: 0.5pt solid #D1D5DB;
+    padding-bottom: 2pt;
+  }
+  .print-section ul,
+  .print-section ol {
+    margin: 0;
+    padding-left: 16pt;
+  }
+  .print-section li {
+    margin-bottom: 3pt;
+  }
+  .print-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6pt;
+    padding: 8pt;
+    background: #F9FAFB;
+    border: 0.5pt solid #D1D5DB;
+    border-radius: 4pt;
+    margin-bottom: 10pt;
+    font-size: 10pt;
+  }
+  .print-footer {
+    margin-top: 14pt;
+    padding-top: 6pt;
+    border-top: 0.5pt solid #D1D5DB;
+    font-size: 8.5pt;
+    color: #6B7280;
+  }
+}
+
+/* =========================================================================
+   v2.16.0: SVG Risk Gauges, First-Aid Diagrams, Lab Cards & OTC Safety Cards
+   ========================================================================= */
+.svg-gauge-wrap {
+  margin: 10px 0 6px;
+}
+.svg-gauge {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.svg-gauge-caption {
+  font-size: calc(12px * var(--text-scale));
+  color: var(--text-secondary);
+  text-align: center;
+  margin-top: 2px;
+}
+
+.diagram-card {
+  border: 1px solid var(--border-hairline);
+}
+.diagram-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.diagram-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.segmented-4 .segment-btn {
+  padding: 0 4px;
+  font-size: calc(12.5px * var(--text-scale));
+}
+
+.lab-card-list,
+.otc-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lab-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border-hairline);
+  border-radius: var(--radius-group);
+  padding: 12px 14px;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+.lab-card:active {
+  transform: scale(0.99);
+}
+.lab-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lab-short-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: calc(12px * var(--text-scale));
+  font-weight: 700;
+  margin-right: 6px;
+}
+.lab-card-title {
+  font-size: calc(14.5px * var(--text-scale));
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.lab-ref-line {
+  font-size: calc(13px * var(--text-scale));
+  color: var(--accent);
+  margin-top: 6px;
+}
+.lab-sub-line {
+  font-size: calc(12.5px * var(--text-scale));
+  color: var(--text-secondary);
+  margin-top: 4px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.otc-card {
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border-hairline);
+  border-left: 3.5px solid var(--border-hairline);
+  border-radius: var(--radius-group);
+  padding: 12px 14px;
+}
+.otc-card.otc-level-safe { border-left-color: var(--green); }
+.otc-card.otc-level-caution { border-left-color: var(--amber); }
+.otc-card.otc-level-avoid { border-left-color: var(--red); }
+.otc-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* =========================================================================
+   v3.0.0: Body Pain Map, Multi-Drug Chips, Med Cabinet, Specialty Icons & Perf
+   ========================================================================= */
+.list-row {
+  content-visibility: auto;
+  contain-intrinsic-size: 72px;
+}
+
+.sys-icon {
+  flex-shrink: 0;
+  vertical-align: -2px;
+}
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bodymap-wrap {
+  max-width: 280px;
+  margin: 8px auto 0;
+}
+.bodymap-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pain-zone-hit {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.pain-zone-hit:hover {
+  opacity: 0.88;
+}
+
+.multi-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.multi-chip-wrap .chip-btn {
+  margin: 0;
+}
+
+.med-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.med-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 0.5px solid var(--border-hairline);
+}

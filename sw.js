@@ -1,6 +1,7 @@
-// Service Worker chiến lược Network-First tối ưu cho iPhone Safari PWA
+// Service Worker chiến lược Network-First có timeout 2 giây tối ưu cho iPhone Safari PWA
 // Mỗi khi phát hành bản mới: tăng APP_VERSION ở đây, version.json, APP_CLIENT_VERSION (main.js) và ?v= trong index.html
-const APP_VERSION = "ykhoa-v2.14.1";
+const APP_VERSION = "ykhoa-v3.0.1";
+const NETWORK_TIMEOUT_MS = 2000;
 
 const CORE_ASSETS = [
   "./",
@@ -10,11 +11,16 @@ const CORE_ASSETS = [
   "./styles/layout.css",
   "./styles/components.css",
   "./data/diseases.js",
+  "./data/diseases-v3.js",
   "./data/nutrients.js",
   "./data/drugs.js",
   "./data/tips.js",
   "./data/screening.js",
+  "./data/labs.js",
   "./js/store.js",
+  "./js/svg-charts.js",
+  "./js/first-aid-diagrams.js",
+  "./js/body-map.js",
   "./js/calculators.js",
   "./js/personal.js",
   "./js/search.js",
@@ -28,13 +34,23 @@ const CORE_ASSETS = [
   "./assets/favicon-32.png"
 ];
 
+function fetchWithTimeout(resource, options, timeoutMs) {
+  if (typeof AbortController === "undefined") {
+    return fetch(resource, options);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(resource, Object.assign({}, options, { signal: controller.signal }))
+    .finally(() => clearTimeout(timer));
+}
+
 // 1. Cài đặt: tải bản mới trực tiếp từ mạng (bỏ qua HTTP disk cache) và kích hoạt ngay
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(APP_VERSION)
       .then(cache => Promise.all(
         CORE_ASSETS.map(url =>
-          fetch(url, { cache: "no-store" })
+          fetchWithTimeout(url, { cache: "no-store" }, 5000)
             .then(resp => {
               if (resp && resp.ok) return cache.put(url, resp);
               return null;
@@ -59,9 +75,9 @@ self.addEventListener("activate", event => {
   );
 });
 
-// 3. Chiến lược Network-First chặt chẽ:
-//    - version.json & sw.js: tuyệt đối không lưu cache (luôn đọc mạng trực tiếp)
-//    - Tài nguyên cùng nguồn khác: luôn fetch với cache:"no-store" trước, chỉ fallback cache khi mất mạng
+// 3. Chiến lược Network-First kèm timeout 2.000 ms chống treo trên mạng 3G/4G yếu:
+//    - version.json & sw.js: luôn đọc mạng trực tiếp, không lưu cache
+//    - Tài nguyên cùng nguồn khác: thử mạng tối đa 2 giây, nếu chậm/mất mạng thì fallback cache tức thì
 self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -74,13 +90,12 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  const cleanUrl = url.origin + url.pathname;
   event.respondWith(
-    fetch(req.url, { cache: "no-store" })
+    fetchWithTimeout(req.url, { cache: "no-store" }, NETWORK_TIMEOUT_MS)
       .then(networkResp => {
         if (networkResp && networkResp.ok && networkResp.type === "basic") {
           const respClone = networkResp.clone();
-          // Lưu theo đường dẫn chuẩn không query ?v= để chế độ offline luôn khớp
-          const cleanUrl = url.origin + url.pathname;
           caches.open(APP_VERSION)
             .then(cache => cache.put(cleanUrl, respClone))
             .catch(() => {});
@@ -88,7 +103,6 @@ self.addEventListener("fetch", event => {
         return networkResp;
       })
       .catch(() => {
-        const cleanUrl = url.origin + url.pathname;
         return caches.match(cleanUrl, { ignoreSearch: true }).then(cached => {
           if (cached) return cached;
           if (req.mode === "navigate") {

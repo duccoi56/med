@@ -1,6 +1,10 @@
 // Bản đồ tầm soát cá nhân hóa theo độ tuổi & giới tính (USPSTF 2024-2025 & Bộ Y tế VN)
 const SCREENING_AGES = [
   {
+    "id": "0-17",
+    "label": "0–17 tuổi (Nhi)"
+  },
+  {
     "id": "18-39",
     "label": "18–39 tuổi"
   },
@@ -19,6 +23,58 @@ const SCREENING_AGES = [
 ];
 
 const SCREENING_MAP = {
+  "0-17": {
+    "headline": "Nhi khoa & Vị thành niên: Tiêm chủng mở rộng, Sàng lọc sơ sinh, Thị lực & Phát triển",
+    "tipId": "",
+    "common": [
+      {
+        "title": "Sàng lọc sơ sinh (Gót chân 48–72h sau sinh) & Theo dõi vàng da 14 ngày đầu",
+        "freq": "1 lần ngay sau sinh; theo dõi da & màu phân 2 tuần đầu",
+        "grade": "A",
+        "detail": "Phát hiện sớm thiếu men G6PD, suy giáp bẩm sinh, tăng sản thượng thận bẩm sinh và vàng da bệnh lý (Bộ Y tế VN / AAP).",
+        "relatedDiseaseId": "neonatal-jaundice"
+      },
+      {
+        "title": "Tiêm chủng mở rộng bắt buộc (Thông tư 10/2024/TT-BYT & QĐ 2780/3245)",
+        "freq": "Đủ lịch từ sơ sinh (Viêm gan B, Lao BCG) đến 18 tháng, 7 tuổi và HPV tuổi vị thành niên",
+        "grade": "A",
+        "detail": "Bấm chuyển sang mục 'Lịch tiêm chủng VN' ngay bên dưới để xem chi tiết từng mũi TCMR và dịch vụ.",
+        "relatedDiseaseId": "measles"
+      },
+      {
+        "title": "Theo dõi biểu đồ tăng trưởng, thiếu máu thiếu sắt & thị lực học đường",
+        "freq": "Định kỳ mỗi 6–12 tháng; đo thị lực trước vào lớp 1 và hằng năm",
+        "grade": "B",
+        "detail": "Phát hiện sớm suy dinh dưỡng, thừa cân, cận thị học đường, cong vẹo cột sống và dấu hiệu ADHD nếu khó tập trung kéo dài.",
+        "relatedDiseaseId": "child-adhd"
+      },
+      {
+        "title": "Tẩy giun định kỳ cho trẻ từ 12–24 tháng trở lên",
+        "freq": "Mỗi 6 tháng/lần theo hướng dẫn Bộ Y tế VN",
+        "grade": "A",
+        "detail": "Giảm thiếu máu và suy dinh dưỡng do giun truyền qua đất tại Việt Nam.",
+        "relatedDiseaseId": "helminthiasis"
+      }
+    ],
+    "female": [
+      {
+        "title": "Vắc-xin HPV phòng ung thư cổ tử cung",
+        "freq": "Tốt nhất từ 9–14 tuổi (2 mũi cách nhau 6–12 tháng)",
+        "grade": "A",
+        "detail": "Đạt hiệu quả bảo vệ cao nhất trước khi có phơi nhiễm; lộ trình TCMR 2026–2028 mở rộng triển khai theo QĐ 2780 & QĐ 3245/QĐ-BYT.",
+        "relatedDiseaseId": "cervical-cancer"
+      }
+    ],
+    "male": [
+      {
+        "title": "Vắc-xin HPV cho trẻ trai vị thành niên",
+        "freq": "Từ 9–14 tuổi (2 mũi) giúp phòng ung thư hầu họng, hậu môn và sùi mào gà",
+        "grade": "B",
+        "detail": "Khuyến cáo mở rộng của WHO/CDC cho cả nam và nữ vị thành niên.",
+        "relatedDiseaseId": "cervical-cancer"
+      }
+    ]
+  },
   "18-39": {
     "headline": "Giai đoạn nền tảng: Huyết áp, Viêm gan B/C & Sàng lọc sớm theo yếu tố nguy cơ",
     "tipId": "screening-18-39",
@@ -58,7 +114,7 @@ const SCREENING_MAP = {
         "freq": "Tuổi 21–29: Pap mỗi 3 năm; Tuổi 30–39: hrHPV mỗi 5 năm hoặc Pap mỗi 3 năm",
         "grade": "A",
         "detail": "Khuyến cáo mức A của USPSTF và Bộ Y tế VN; phát hiện sớm tổn thương tiền ung thư cổ tử cung.",
-        "relatedDiseaseId": "pcos"
+        "relatedDiseaseId": "cervical-cancer"
       },
       {
         "title": "Công thức máu & Ferritin (nếu kinh nguyệt nhiều hoặc chuẩn bị mang thai)",
@@ -88,7 +144,7 @@ const SCREENING_MAP = {
         "freq": "Xét nghiệm máu ẩn trong phân (FIT) hằng năm HOẶC Nội soi đại tràng mỗi 10 năm",
         "grade": "B",
         "detail": "USPSTF hạ mốc bắt đầu từ 50 xuống 45 tuổi (Mức B cho tuổi 45–49). Nội soi giúp vừa phát hiện vừa cắt polyp tiền ung thư.",
-        "relatedDiseaseId": "hemorrhoids"
+        "relatedDiseaseId": "colorectal-cancer"
       },
       {
         "title": "Huyết áp, Bộ mỡ máu (LDL-C, Triglyceride) & Đường huyết / HbA1c",
@@ -118,14 +174,14 @@ const SCREENING_MAP = {
         "freq": "Mỗi 2 năm một lần bắt đầu từ tuổi 40 (Cập nhật USPSTF 2024)",
         "grade": "B",
         "detail": "Khuyến cáo mới nhất năm 2024 của USPSTF áp dụng cho tất cả phụ nữ nguy cơ trung bình từ 40 đến 74 tuổi.",
-        "relatedDiseaseId": "menopause"
+        "relatedDiseaseId": "breast-cancer"
       },
       {
         "title": "Tầm soát ung thư cổ tử cung (hrHPV / Pap)",
         "freq": "hrHPV mỗi 5 năm, hoặc đồng xét nghiệm mỗi 5 năm, hoặc Pap mỗi 3 năm",
         "grade": "A",
         "detail": "Duy trì đều đặn dù đã tiêm vắc-xin HPV.",
-        "relatedDiseaseId": "menopause"
+        "relatedDiseaseId": "cervical-cancer"
       },
       {
         "title": "Kiểm tra tuyến giáp (TSH) khi có triệu chứng nghi ngờ",
@@ -155,14 +211,14 @@ const SCREENING_MAP = {
         "freq": "FIT hằng năm HOẶC Nội soi đại tràng mỗi 10 năm (sớm hơn nếu từng có polyp)",
         "grade": "A",
         "detail": "Bằng chứng mạnh nhất (USPSTF Grade A) giúp giảm rõ rệt tỷ lệ tử vong do ung thư đại trực tràng ở tuổi 50–75.",
-        "relatedDiseaseId": "hemorrhoids"
+        "relatedDiseaseId": "colorectal-cancer"
       },
       {
         "title": "CT ngực liều thấp (LDCT) tầm soát ung thư phổi",
         "freq": "Hằng năm CHỈ dành cho người 50–80 tuổi hút ≥20 bao-năm (đang hút hoặc bỏ <15 năm)",
         "grade": "B",
         "detail": "Giúp phát hiện ung thư phổi giai đoạn sớm có thể phẫu thuật. Không chỉ định cho người không hút thuốc.",
-        "relatedDiseaseId": "copd"
+        "relatedDiseaseId": "lung-cancer"
       },
       {
         "title": "Đánh giá nguy cơ tim mạch 10 năm, HbA1c, Mỡ máu & Chức năng thận",
@@ -185,14 +241,14 @@ const SCREENING_MAP = {
         "freq": "Mỗi 2 năm một lần đến tuổi 74 (Cập nhật USPSTF tháng 4/2024, Mức B)",
         "grade": "B",
         "detail": "Khuyến cáo mức B của USPSTF 2024 cho phụ nữ nguy cơ trung bình từ 40 đến 74 tuổi.",
-        "relatedDiseaseId": "menopause"
+        "relatedDiseaseId": "breast-cancer"
       },
       {
         "title": "Tầm soát ung thư cổ tử cung (hrHPV / Pap)",
         "freq": "hrHPV mỗi 5 năm, đồng xét nghiệm mỗi 5 năm, hoặc Pap mỗi 3 năm đến tuổi 65",
         "grade": "A",
         "detail": "Khuyến cáo mức A của USPSTF và Bộ Y tế VN giúp phát hiện sớm tổn thương tiền ung thư.",
-        "relatedDiseaseId": "menopause"
+        "relatedDiseaseId": "cervical-cancer"
       },
       {
         "title": "Đo mật độ xương DEXA sớm (nếu sau mãn kinh có yếu tố nguy cơ)",
@@ -236,7 +292,7 @@ const SCREENING_MAP = {
         "freq": "Tiếp tục FIT hằng năm hoặc nội soi đến 75 tuổi; từ 76–85 tuổi cá nhân hóa theo sức khỏe nền",
         "grade": "A",
         "detail": "Ngưng tầm soát thường quy sau 85 tuổi khi rủi ro thủ thuật vượt quá lợi ích.",
-        "relatedDiseaseId": "dementia"
+        "relatedDiseaseId": "colorectal-cancer"
       },
       {
         "title": "Tiêm chủng người cao tuổi: Phế cầu, Cúm hằng năm & Zona",
@@ -259,7 +315,7 @@ const SCREENING_MAP = {
         "freq": "Nhũ ảnh mỗi 2 năm đến 74 tuổi; có thể ngưng Pap/HPV sau 65 tuổi nếu các lần trước âm tính đều đặn",
         "grade": "B",
         "detail": "Tuân thủ đúng độ tuổi dừng sàng lọc giúp tránh can thiệp không cần thiết ở người lớn tuổi.",
-        "relatedDiseaseId": "osteoporosis"
+        "relatedDiseaseId": "breast-cancer"
       }
     ],
     "male": [
@@ -328,7 +384,7 @@ const SCREENING_RISK_PROFILES = [
         "freq": "Đều đặn mỗi 6 tháng đối với người viêm gan B mạn có nguy cơ hoặc xơ gan (kể cả HCV đã chữa khỏi nhưng có xơ gan F3–F4)",
         "grade": "A",
         "detail": "Phát hiện khối u gan kích thước nhỏ (<2–3 cm) khi còn khả năng phẫu thuật/đốt sóng cao tần triệt căn (AASLD / Bộ Y tế VN).",
-        "relatedDiseaseId": "hepatitis-b"
+        "relatedDiseaseId": "liver-cancer"
       },
       {
         "title": "Theo dõi men gan (ALT/AST), tải lượng HBV-DNA & Độ xơ hóa gan (FibroScan)",
@@ -356,7 +412,7 @@ const SCREENING_RISK_PROFILES = [
         "freq": "Hằng năm cho người 50–80 tuổi hút ≥20 bao-năm (đang hút hoặc đã bỏ <15 năm)",
         "grade": "B",
         "detail": "Khuyến cáo Mức B của USPSTF giúp giảm ~20% tử vong do ung thư phổi nhờ phát hiện sớm. Dùng công cụ 'Bao-năm hút thuốc' để kiểm tra điều kiện.",
-        "relatedDiseaseId": "copd"
+        "relatedDiseaseId": "lung-cancer"
       },
       {
         "title": "Đo hô hấp ký (Spirometry) khi có ho khạc đờm kéo dài hoặc khó thở",
@@ -384,7 +440,7 @@ const SCREENING_RISK_PROFILES = [
         "freq": "Bắt đầu từ 40 tuổi HOẶC sớm hơn 10 năm so với tuổi người thân được chẩn đoán (chọn mốc nào sớm hơn), lặp lại mỗi 5 năm",
         "grade": "Consensus",
         "detail": "Đồng thuận chuyên khoa tiêu hóa (USMSTF / ACG) giúp phát hiện và cắt bỏ polyp tiền ung thư sớm.",
-        "relatedDiseaseId": "hemorrhoids"
+        "relatedDiseaseId": "colorectal-cancer"
       },
       {
         "title": "Tầm soát Mỡ máu (kèm Lp(a) 1 lần) & Tim mạch sớm từ tuổi 20–30",
@@ -403,3 +459,27 @@ const SCREENING_RISK_PROFILES = [
     ]
   }
 ];
+
+
+// Cẩm nang Tiêm chủng trọn đời tại Việt Nam (v3.0.0)
+// Đồng bộ Thông tư 10/2024/TT-BYT (13/06/2024), Quyết định 2780/QĐ-BYT (29/08/2025) & Quyết định 3245/QĐ-BYT (16/10/2026)
+const VACCINE_SCHEDULE_VN = {
+  sources: "Thông tư 10/2024/TT-BYT (13/06/2024); Quyết định 2780/QĐ-BYT (29/08/2025) & Quyết định 3245/QĐ-BYT (16/10/2026) về Kế hoạch TCMR 2026–2028; WHO/CDC.",
+  tcmr: [
+    { age: "Sơ sinh (trong 24h & tháng đầu)", vaccines: "Viêm gan B liều sơ sinh (trong 24h đầu); Lao (BCG) trong tháng đầu.", note: "Bắt buộc miễn phí trong TCMR (TT 10/2024/TT-BYT)." },
+    { age: "2 – 3 – 4 tháng tuổi", vaccines: "5 trong 1 (Bạch hầu – Ho gà – Uốn ván – Viêm gan B – Hib); Bại liệt uống bOPV (2, 3, 4 tháng); Uống vắc-xin Rota phòng tiêu chảy cấp (2 liều từ 2 tháng).", note: "Lộ trình TCMR 2026–2028 bổ sung Rota, Phế cầu & HPV theo vùng triển khai (QĐ 2780 & 3245/QĐ-BYT)." },
+    { age: "5 & 9 tháng tuổi", vaccines: "Bại liệt tiêm IPV (5 tháng & 9 tháng); Sởi mũi 1 (9 tháng).", note: "Không trì hoãn mũi Sởi 9 tháng vì kháng thể mẹ truyền đã giảm mạnh." },
+    { age: "12 – 18 tháng tuổi", vaccines: "Viêm não Nhật Bản (từ 12 tháng); Sởi – Rubella (MR) lúc 18 tháng; Nhắc Bạch hầu – Ho gà – Uốn ván (DPT4) lúc 18 tháng.", note: "Hoàn thành mũi Sởi thứ 2 đạt hiệu quả bảo vệ >97%." },
+    { age: "7 tuổi & Vị thành niên", vaccines: "Uốn ván – Bạch hầu giảm liều (Td) lúc 7 tuổi; Vắc-xin HPV (từ 9–14 tuổi, lộ trình mở rộng TCMR theo QĐ 2780/3245).", note: "Kiểm tra sổ tiêm chủng trước khi trẻ nhập học tiểu học." },
+    { age: "Phụ nữ có thai (TCMR bắt buộc)", vaccines: "Uốn ván (TT): 2 mũi cơ bản cách nhau ≥1 tháng (mũi 2 trước sinh ≥1 tháng) nếu chưa tiêm hoặc không rõ tiền sử; nhắc 1 mũi ở các thai kỳ sau theo lịch.", note: "Bắt buộc miễn phí trong TCMR theo Thông tư 10/2024/TT-BYT để phòng uốn ván sơ sinh." }
+  ],
+  adult: [
+    { name: "Cúm mùa (Tứ giá)", schedule: "Tiêm nhắc 1 mũi mỗi năm (trước mùa đông – xuân)", target: "Mọi người từ 6 tháng tuổi; ưu tiên người ≥60t, bệnh mạn tính tim/phổi/ĐTĐ, thai phụ." },
+    { name: "Phế cầu khuẩn (PCV15/PCV20/PPSV23)", schedule: "Theo phác đồ tuổi & loại vắc-xin (tư vấn bác sĩ)", target: "Trẻ nhỏ, người ≥60–65 tuổi, người mắc COPD, hen, tim mạch, đái tháo đường, suy thận." },
+    { name: "Viêm gan B (nếu HBsAg âm & Anti-HBs <10)", schedule: "3 mũi (0 – 1 – 6 tháng)", target: "Mọi người trưởng thành tại Việt Nam chưa có kháng thể bảo vệ." },
+    { name: "HPV (Ung thư cổ tử cung & hầu họng)", schedule: "2 mũi (9–14t) hoặc 3 mũi (15–45t)", target: "Cả nữ và nam đến 26 tuổi (cân nhắc mở rộng đến 45 tuổi)." },
+    { name: "Zona thần kinh (Shingrix tái tổ hợp)", schedule: "2 mũi cách nhau 2–6 tháng", target: "Người trưởng thành ≥50 tuổi (và người ≥18 tuổi suy giảm miễn dịch theo chỉ định bác sĩ) giúp giảm >90% đau dây thần kinh sau Zona." },
+    { name: "Uốn ván / Tdap thai kỳ", schedule: "Chưa tiêm/không rõ tiền sử: 2 mũi Uốn ván cách nhau ≥1 tháng theo TT 10/2024/TT-BYT (mũi 2 trước sinh ≥1 tháng); ưu tiên chọn 1 mũi Tdap ở tuần 27–36 MỖI thai kỳ; nhắc Td mỗi 10 năm", target: "Phụ nữ mang thai (phòng uốn ván sơ sinh & truyền kháng thể ho gà) và người trưởng thành." },
+    { name: "Sốt xuất huyết (Qdenga)", schedule: "2 mũi cách nhau 3 tháng (đã cấp phép tại VN từ 5/2024)", target: "Người từ ≥4 tuổi sống vùng lưu hành; trao đổi bác sĩ tiêm chủng về tiền sử bệnh và chống chỉ định (không tiêm cho thai phụ/suy giảm miễn dịch)." }
+  ]
+};
