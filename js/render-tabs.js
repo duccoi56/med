@@ -6,7 +6,28 @@ const TAB_TITLES = {
   saved: "Đã lưu"
 };
 
-function setActiveTab(tab) {
+function setActiveTab(tab, opts) {
+  const scroller = document.getElementById("mainScroll");
+  const searchWrap = document.getElementById("searchWrap");
+  if (searchWrap) searchWrap.classList.remove("collapsed");
+  if (typeof renderRecentSearchBar === "function") renderRecentSearchBar(false);
+
+  // Chạm lại tab đang mở từ thanh dưới -> cuộn mượt về đầu trang (chuẩn iOS)
+  if (opts && opts.fromTabBar && state.activeTab === tab && !state.searchQuery) {
+    if (scroller && typeof scroller.scrollTo === "function") {
+      scroller.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (scroller) {
+      scroller.scrollTop = 0;
+    }
+    if (state.tabScrollPos) state.tabScrollPos[tab] = 0;
+    return;
+  }
+
+  // Ghi nhớ vị trí cuộn của tab hiện tại trước khi chuyển
+  if (scroller && state.tabScrollPos && !state.searchQuery) {
+    state.tabScrollPos[state.activeTab] = scroller.scrollTop;
+  }
+
   state.activeTab = tab;
   const titleEl = document.getElementById("headerTitle");
   if (titleEl) titleEl.textContent = TAB_TITLES[tab] || "Tổng quan";
@@ -16,9 +37,10 @@ function setActiveTab(tab) {
     if (active) btn.setAttribute("aria-current", "page");
     else btn.removeAttribute("aria-current");
   });
-  const scroller = document.getElementById("mainScroll");
-  if (scroller) scroller.scrollTop = 0;
   renderMain();
+  if (scroller && state.tabScrollPos) {
+    scroller.scrollTop = state.tabScrollPos[tab] || 0;
+  }
 }
 
 function renderMain() {
@@ -27,6 +49,9 @@ function renderMain() {
 
   if (state.searchQuery.trim().length > 0) {
     container.innerHTML = renderSearchResults(state.searchQuery.trim());
+    if (typeof applySearchHighlights === "function" && Array.isArray(state._lastSearchTerms)) {
+      applySearchHighlights(container, state._lastSearchTerms);
+    }
     return;
   }
 
@@ -112,6 +137,20 @@ function renderOverviewTab() {
         <div class="row-main">
           <p class="row-title">Sổ tay Sơ cứu tại nhà &amp; Nhận diện cấp cứu</p>
           <p class="row-sub">Hạ sốt an toàn khi nghi Dengue, pha Oresol chuẩn WHO, đột quỵ BE-FAST, đau ngực, phản vệ &amp; bỏng.</p>
+        </div>
+        <div class="row-right">${ICONS.chevronRight}</div>
+      </button>
+      <button type="button" class="list-row" data-jump-vitals="true">
+        <div class="row-main">
+          <p class="row-title">Nhật ký chỉ số (Huyết áp, Đường huyết, Cân nặng)</p>
+          <p class="row-sub">Ghi nhận chỉ số tại nhà trên máy, phân loại tự động và xem biểu đồ xu hướng 14 lần gần nhất.</p>
+        </div>
+        <div class="row-right">${ICONS.chevronRight}</div>
+      </button>
+      <button type="button" class="list-row" data-open-previsit="general">
+        <div class="row-main">
+          <p class="row-title">Phiếu mang đi khám bác sĩ</p>
+          <p class="row-sub">Tích chọn triệu chứng, thuốc đang dùng &amp; câu hỏi quan trọng để sao chép hoặc in khi đi khám.</p>
         </div>
         <div class="row-right">${ICONS.chevronRight}</div>
       </button>
@@ -556,6 +595,11 @@ function renderSavedTab() {
   const hasAny = showD || showN || showDr || showT;
 
   return `
+    ${typeof renderQuickProfileCard === "function" ? renderQuickProfileCard() : ""}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+      <button type="button" class="action-btn" data-jump-vitals="true">Nhật ký chỉ số</button>
+      <button type="button" class="action-btn" data-open-previsit="general">Phiếu đi khám</button>
+    </div>
     <div class="segmented" role="group" aria-label="Lọc mục đã lưu">
       ${segs.map(s => `
         <button type="button" class="segment-btn ${state.savedSegment === s.id ? "active" : ""}" data-saved-seg="${escapeHtml(s.id)}">${escapeHtml(s.label)}</button>

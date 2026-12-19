@@ -64,14 +64,20 @@ function syncCrossLinks() {
     });
   });
 
-  // [FIX] Làm sạch bookmark sau khi bản đồ ID sẵn sàng để badge không đếm ID rác/trùng
+  // [FIX] Làm sạch bookmark & lịch sử đọc sau khi bản đồ ID sẵn sàng để không đếm ID rác/trùng
   state.bookmarks = sanitizeBookmarks(state.bookmarks);
+  state.readingHistory = sanitizeReadingHistory(state.readingHistory);
 }
 
 let _onChangeHook = null;
 function setStoreChangeHook(fn) { _onChangeHook = fn; }
 
 const STORAGE_KEY = "ykhoa_thuc_chung_bookmarks_v1";
+const HISTORY_STORAGE_KEY = "ykhoa_thuc_chung_history_v1";
+const MAX_HISTORY_ITEMS = 40;
+const PREFS_STORAGE_KEY = "ykhoa_thuc_chung_prefs_v1";
+const RECENT_SEARCH_KEY = "ykhoa_thuc_chung_recent_searches_v1";
+const MAX_RECENT_SEARCHES = 5;
 
 const ICONS = {
   chevronRight: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>',
@@ -81,11 +87,14 @@ const ICONS = {
   shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3.5V12c0 5-3.2 8.2-7.5 9.5C7.7 20.2 4.5 17 4.5 12V6.5L12 3z"></path><path d="M9.5 12l1.8 1.8 3.5-3.6"></path></svg>',
   link: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>',
   emptyBookmark: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7B8594" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5h11a1 1 0 0 1 1 1v14.5l-6.5-4-6.5 4V5.5a1 1 0 0 1 1-1z"></path></svg>',
-  searchEmpty: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7B8594" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><line x1="20" y1="20" x2="16.4" y2="16.4"></line></svg>'
+  searchEmpty: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7B8594" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><line x1="20" y1="20" x2="16.4" y2="16.4"></line></svg>',
+  historyEmpty: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#7B8594" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"></path><polyline points="3.5 4.5 3.5 9 8 9"></polyline><polyline points="12 7.5 12 12 15 13.8"></polyline></svg>',
+  closeSmall: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
 };
 
 const state = {
   activeTab: "overview",
+  tabScrollPos: { overview: 0, diseases: 0, nutrients: 0, tips: 0, saved: 0 },
   searchQuery: "",
   diseaseSystem: "Tất cả",
   diseasePrevalence: "Tất cả",
@@ -98,9 +107,17 @@ const state = {
   screeningAge: "40-49", // "18-39" | "40-49" | "50-64" | "65+"
   screeningRisk: "none", // "none" | "pregnancy" | "hbv-chronic" | "smoker-20py" | "family-cancer-cvd"
   savedSegment: "all", // "all" | "disease" | "nutrient" | "tip"
-  detailStack: [], // [{ type: 'disease'|'nutrient'|'tip'|'drug'|'info', id: string }]
+  historyFilter: "all", // "all" | "disease" | "nutrient" | "drug" | "tip"
+  detailStack: [], // [{ type: 'disease'|'nutrient'|'tip'|'drug'|'info'|'history', id: string }]
   bookmarks: loadBookmarks(),
-  toolMode: "body", // "body" | "findrisc" | "checker" | "fever" | "packyears" | "hbpm" | "egfr"
+  readingHistory: loadReadingHistory(),
+  prefs: loadDisplayPrefs(),
+  recentSearches: loadRecentSearches(),
+  toolMode: "body",
+  vitalType: "bp",
+  profile: { saved: false, sex: "female", age: 35, heightCm: 162, weightKg: 56 },
+  vitalsLog: [],
+  previsit: { diseaseId: "", checkedSymptoms: [], customSymptoms: "", medsText: "", checkedQuestions: [], customQuestion: "" }, // "body" | "findrisc" | "checker" | "fever" | "packyears" | "hbpm" | "egfr"
   showImportBox: false,
   calc: {
     sex: "male",
@@ -264,3 +281,178 @@ function findDisease(id) { return _diseaseMap.size ? _diseaseMap.get(id) : DISEA
 function findNutrient(id) { return _nutrientMap.size ? _nutrientMap.get(id) : NUTRIENTS.find(n => n.id === id); }
 function findTip(id) { return _tipMap.size ? _tipMap.get(id) : TIPS.find(t => t.id === id); }
 function findDrug(id) { return _drugMap.size ? _drugMap.get(id) : DRUG_INTERACTIONS.find(dr => dr.id === id); }
+
+function isValidHistoryEntity(type, id) {
+  if (typeof id !== "string" || !id) return false;
+  if (type === "disease") return _diseaseMap.size ? _diseaseMap.has(id) : (typeof DISEASES === "undefined" || DISEASES.some(x => x.id === id));
+  if (type === "nutrient") return _nutrientMap.size ? _nutrientMap.has(id) : (typeof NUTRIENTS === "undefined" || NUTRIENTS.some(x => x.id === id));
+  if (type === "tip") return _tipMap.size ? _tipMap.has(id) : (typeof TIPS === "undefined" || TIPS.some(x => x.id === id));
+  if (type === "drug") return _drugMap.size ? _drugMap.has(id) : (typeof DRUG_INTERACTIONS === "undefined" || DRUG_INTERACTIONS.some(x => x.id === id));
+  return false;
+}
+
+function sanitizeReadingHistory(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const item of list) {
+    if (!item || typeof item !== "object") continue;
+    const type = String(item.type || "");
+    const id = String(item.id || "");
+    const key = `${type}:${id}`;
+    if (seen.has(key) || !isValidHistoryEntity(type, id)) continue;
+    const viewedAt = Number.isFinite(Number(item.viewedAt)) ? Number(item.viewedAt) : Date.now();
+    seen.add(key);
+    out.push({ type, id, viewedAt });
+    if (out.length >= MAX_HISTORY_ITEMS) break;
+  }
+  return out;
+}
+
+function loadReadingHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    return sanitizeReadingHistory(JSON.parse(raw));
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveReadingHistory() {
+  try {
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(state.readingHistory));
+  } catch (e) {}
+  updateHistoryIndicator();
+}
+
+function recordReadingHistory(type, id) {
+  if (type !== "disease" && type !== "nutrient" && type !== "tip" && type !== "drug") return;
+  if (!isValidHistoryEntity(type, id)) return;
+  state.readingHistory = state.readingHistory.filter(x => !(x.type === type && x.id === id));
+  state.readingHistory.unshift({ type, id, viewedAt: Date.now() });
+  if (state.readingHistory.length > MAX_HISTORY_ITEMS) {
+    state.readingHistory.length = MAX_HISTORY_ITEMS;
+  }
+  saveReadingHistory();
+}
+
+function removeHistoryItem(type, id) {
+  state.readingHistory = state.readingHistory.filter(x => !(x.type === type && x.id === id));
+  saveReadingHistory();
+  showToast("Đã xóa khỏi lịch sử đọc");
+}
+
+function clearReadingHistory() {
+  state.readingHistory = [];
+  saveReadingHistory();
+  showToast("Đã xóa toàn bộ lịch sử đọc");
+}
+
+function updateHistoryIndicator() {
+  const dot = document.getElementById("historyDot");
+  if (!dot) return;
+  dot.classList.toggle("visible", state.readingHistory.length > 0);
+}
+
+function formatRelativeTimeVi(ts) {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return "";
+  const now = new Date();
+  const diffSec = Math.max(0, Math.floor((now.getTime() - d.getTime()) / 1000));
+  if (diffSec < 60) return "Vừa xong";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} phút trước`;
+  const diffHr = Math.floor(diffMin / 60);
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfYesterday = startOfToday - 86400000;
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  if (d.getTime() >= startOfToday) return `${diffHr} giờ trước`;
+  if (d.getTime() >= startOfYesterday) return `Hôm qua, ${hh}:${mm}`;
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mo = String(d.getMonth() + 1).padStart(2, "0");
+  return `${dd}/${mo}, ${hh}:${mm}`;
+}
+
+function loadDisplayPrefs() {
+  try {
+    const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+    if (!raw) return { theme: "system", fontScale: "md" };
+    const p = JSON.parse(raw);
+    const theme = ["system", "light", "dark"].includes(p && p.theme) ? p.theme : "system";
+    const fontScale = ["sm", "md", "lg", "xl"].includes(p && p.fontScale) ? p.fontScale : "md";
+    return { theme, fontScale };
+  } catch (e) {
+    return { theme: "system", fontScale: "md" };
+  }
+}
+
+function saveDisplayPrefs() {
+  try {
+    localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(state.prefs));
+  } catch (e) {}
+}
+
+function applyDisplayPrefs() {
+  if (typeof document === "undefined") return;
+  const theme = (state.prefs && state.prefs.theme) || "system";
+  const fontScale = (state.prefs && state.prefs.fontScale) || "md";
+  const prefersDark = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const isDark = theme === "dark" || (theme === "system" && prefersDark);
+
+  document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+  document.documentElement.setAttribute("data-font-scale", fontScale);
+
+  const meta = document.querySelector && document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", isDark ? "#0F1419" : "#0E5A52");
+}
+
+function setThemePreference(theme) {
+  if (!["system", "light", "dark"].includes(theme)) return;
+  state.prefs.theme = theme;
+  saveDisplayPrefs();
+  applyDisplayPrefs();
+}
+
+function setFontScalePreference(scale) {
+  if (!["sm", "md", "lg", "xl"].includes(scale)) return;
+  state.prefs.fontScale = scale;
+  saveDisplayPrefs();
+  applyDisplayPrefs();
+}
+
+function loadRecentSearches() {
+  try {
+    const raw = localStorage.getItem(RECENT_SEARCH_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(x => typeof x === "string" && x.trim().length > 0).slice(0, MAX_RECENT_SEARCHES);
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveRecentSearches() {
+  try {
+    localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(state.recentSearches));
+  } catch (e) {}
+}
+
+function recordRecentSearch(query) {
+  const clean = String(query || "").trim();
+  if (clean.length < 2) return;
+  const norm = normalizeText(clean);
+  state.recentSearches = state.recentSearches.filter(x => normalizeText(x) !== norm);
+  state.recentSearches.unshift(clean);
+  if (state.recentSearches.length > MAX_RECENT_SEARCHES) {
+    state.recentSearches.length = MAX_RECENT_SEARCHES;
+  }
+  saveRecentSearches();
+}
+
+function clearRecentSearches() {
+  state.recentSearches = [];
+  saveRecentSearches();
+}

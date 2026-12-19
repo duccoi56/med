@@ -1,0 +1,579 @@
+// Nhóm B — Tiện ích cá nhân hóa lưu tại máy (Local-First):
+// 1) Hồ sơ nhanh (Tuổi, Giới tính, Chiều cao, Cân nặng) -> đồng bộ Tầm soát, BMI/FINDRISC, eGFR & gợi ý RDA/AI
+// 2) Nhật ký chỉ số cơ bản (Huyết áp, Đường huyết, Cân nặng) kèm biểu đồ SVG thuần
+// 3) Phiếu mang đi khám bác sĩ (Pre-Visit Checklist) có thể sao chép / in
+
+const PROFILE_STORAGE_KEY = "ykhoa_thuc_chung_profile_v1";
+const VITALS_STORAGE_KEY = "ykhoa_thuc_chung_vitals_v1";
+const PREVISIT_STORAGE_KEY = "ykhoa_thuc_chung_previsit_v1";
+const MAX_VITAL_ENTRIES = 90;
+
+// =========================================================================
+// 1. HỒ SƠ NHANH (TUỔI, GIỚI TÍNH, CHIỀU CAO, CÂN NẶNG)
+// =========================================================================
+function loadUserProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (!raw) return { saved: false, sex: "female", age: 35, heightCm: 162, weightKg: 56 };
+    const p = JSON.parse(raw);
+    const sex = p && p.sex === "male" ? "male" : "female";
+    const age = Math.min(110, Math.max(1, Number(p && p.age) || 35));
+    const heightCm = Math.min(230, Math.max(80, Number(p && p.heightCm) || 162));
+    const weightKg = Math.min(250, Math.max(15, Number(p && p.weightKg) || 56));
+    return { saved: Boolean(p && p.saved), sex, age, heightCm, weightKg };
+  } catch (e) {
+    return { saved: false, sex: "female", age: 35, heightCm: 162, weightKg: 56 };
+  }
+}
+
+function mapAgeToScreeningBucket(age) {
+  const a = Number(age) || 35;
+  if (a < 40) return "18-39";
+  if (a < 50) return "40-49";
+  if (a < 65) return "50-64";
+  return "65+";
+}
+
+function applyProfileToState(profile) {
+  if (!profile || !profile.saved) return;
+  state.screeningSex = profile.sex;
+  state.screeningAge = mapAgeToScreeningBucket(profile.age);
+  state.calc.sex = profile.sex;
+  state.calc.age = profile.age;
+  state.calc.heightCm = profile.heightCm;
+  state.calc.weightKg = profile.weightKg;
+  state.egfr.sex = profile.sex;
+  state.egfr.age = profile.age;
+}
+
+function saveUserProfile(next) {
+  const sex = next && next.sex === "male" ? "male" : "female";
+  const age = Math.min(110, Math.max(1, Math.round(Number(next && next.age) || 35)));
+  const heightCm = Math.min(230, Math.max(80, Math.round(Number(next && next.heightCm) || 162)));
+  const weightKg = Math.min(250, Math.max(15, Number((Number(next && next.weightKg) || 56).toFixed(1))));
+  state.profile = { saved: true, sex, age, heightCm, weightKg };
+  try {
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(state.profile));
+  } catch (e) {}
+  applyProfileToState(state.profile);
+  showToast("Đã lưu hồ sơ & đồng bộ Tầm soát, BMI, eGFR");
+}
+
+function renderQuickProfileCard() {
+  const p = state.profile || loadUserProfile();
+  const bmi = p.heightCm > 0 ? (p.weightKg / ((p.heightCm / 100) ** 2)).toFixed(1) : "--";
+  const bucketLabel = mapAgeToScreeningBucket(p.age);
+  return `
+    <div class="detail-block" style="margin-bottom:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <h3 class="detail-block-title" style="margin:0;">Hồ sơ nhanh của bạn</h3>
+        ${p.saved ? `<span class="badge badge-grade-a">Đã đồng bộ</span>` : `<span class="badge badge-neutral">Chưa thiết lập</span>`}
+      </div>
+      <p class="detail-p" style="margin:0 0 10px;">Lưu 1 lần trên máy để tự điền cho <strong>Bản đồ tầm soát (${escapeHtml(bucketLabel)})</strong>, <strong>BMI/FINDRISC</strong>, <strong>eGFR</strong> và gợi ý giới tính trong bảng RDA/AI.</p>
+      <div class="calc-grid">
+        <label class="calc-field">
+          <span>Giới tính sinh học</span>
+          <select id="profSex" class="calc-input">
+            <option value="female" ${p.sex === "female" ? "selected" : ""}>Nữ giới</option>
+            <option value="male" ${p.sex === "male" ? "selected" : ""}>Nam giới</option>
+          </select>
+        </label>
+        <label class="calc-field">
+          <span>Tuổi</span>
+          <input id="profAge" type="number" min="1" max="110" class="calc-input tabular" value="${escapeHtml(p.age)}">
+        </label>
+        <label class="calc-field">
+          <span>Chiều cao (cm)</span>
+          <input id="profHeight" type="number" min="80" max="230" class="calc-input tabular" value="${escapeHtml(p.heightCm)}">
+        </label>
+        <label class="calc-field">
+          <span>Cân nặng (kg)</span>
+          <input id="profWeight" type="number" min="15" max="250" step="0.5" class="calc-input tabular" value="${escapeHtml(p.weightKg)}">
+        </label>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;">
+        <span class="history-count-text tabular">BMI ước tính: <strong>${escapeHtml(bmi)}</strong></span>
+        <button type="button" class="action-btn primary" id="saveProfileBtn" style="min-height:38px;padding:0 16px;">Lưu hồ sơ</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderNutrientProfileHint() {
+  const p = state.profile;
+  if (!p || !p.saved) return "";
+  const sexText = p.sex === "male" ? "Nam giới" : "Nữ giới";
+  return `
+    <div class="synonym-hint" style="margin-top:10px;">
+      <strong>Hồ sơ của bạn:</strong> ${sexText}, ${escapeHtml(p.age)} tuổi — hãy đối chiếu ưu tiên dòng <strong>${sexText}</strong> trong bảng nhu cầu RDA/AI bên dưới.
+    </div>
+  `;
+}
+
+// =========================================================================
+// 2. NHẬT KÝ CHỈ SỐ CƠ BẢN (HUYẾT ÁP / ĐƯỜNG HUYẾT / CÂN NẶNG) + BIỂU ĐỒ SVG
+// =========================================================================
+function loadVitalsLog() {
+  try {
+    const raw = localStorage.getItem(VITALS_STORAGE_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(x => {
+      if (!x || typeof x !== "object" || !["bp", "glucose", "weight"].includes(x.type)) return false;
+      if (x.type === "bp") return Number.isFinite(Number(x.sys)) && Number.isFinite(Number(x.dia)) && Number(x.sys) > 0 && Number(x.dia) > 0;
+      return Number.isFinite(Number(x.val)) && Number(x.val) > 0;
+    }).map(x => ({
+      ...x,
+      ts: Number.isFinite(Number(x.ts)) ? Number(x.ts) : Date.now(),
+      sys: x.type === "bp" ? Number(x.sys) : undefined,
+      dia: x.type === "bp" ? Number(x.dia) : undefined,
+      pulse: x.type === "bp" && Number.isFinite(Number(x.pulse)) ? Number(x.pulse) : 0,
+      val: x.type !== "bp" ? Number(x.val) : undefined
+    })).slice(0, MAX_VITAL_ENTRIES);
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveVitalsLog() {
+  try {
+    localStorage.setItem(VITALS_STORAGE_KEY, JSON.stringify(state.vitalsLog));
+  } catch (e) {}
+}
+
+function addVitalEntry(entry) {
+  const rec = {
+    id: `v_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    ts: Date.now(),
+    ...entry
+  };
+  state.vitalsLog.unshift(rec);
+  if (state.vitalsLog.length > MAX_VITAL_ENTRIES) {
+    state.vitalsLog.length = MAX_VITAL_ENTRIES;
+  }
+  saveVitalsLog();
+  return rec;
+}
+
+function deleteVitalEntry(id) {
+  state.vitalsLog = state.vitalsLog.filter(x => x.id !== id);
+  saveVitalsLog();
+  showToast("Đã xóa bản ghi chỉ số");
+}
+
+function classifyHomeBp(sys, dia) {
+  if (sys >= 180 || dia >= 120) {
+    return { label: "Cảnh báo đỏ (≥180/120) — Gọi 115 / Khám ngay", badge: "badge-grade-c", red: true };
+  }
+  if (sys >= 135 || dia >= 85) {
+    return { label: "Cao tại nhà (≥135/85 mmHg — theo dõi & hỏi bác sĩ)", badge: "badge-grade-b", red: false };
+  }
+  if (sys < 90 || dia < 60) {
+    return { label: "Thấp (<90/60 mmHg — lưu ý nếu chóng mặt)", badge: "badge-grade-b", red: false };
+  }
+  return { label: "Mục tiêu ổn định tại nhà (<135/85 mmHg)", badge: "badge-grade-a", red: false };
+}
+
+function classifyGlucose(mmol, timing) {
+  const mgdl = Math.round(mmol * 18);
+  if (mmol < 3.9) {
+    return { label: `Hạ đường huyết (<3,9 mmol/L · ${mgdl} mg/dL) — xử trí ngay`, badge: "badge-grade-c", red: true };
+  }
+  if (timing === "postmeal") {
+    if (mmol >= 11.1) return { label: `Cao sau ăn 2h (≥11,1 mmol/L · ${mgdl} mg/dL)`, badge: "badge-grade-c", red: false };
+    if (mmol >= 7.8) return { label: `Ngưỡng cần theo dõi (${mgdl} mg/dL)`, badge: "badge-grade-b", red: false };
+    return { label: `Ổn định sau ăn 2h (<7,8 mmol/L · ${mgdl} mg/dL)`, badge: "badge-grade-a", red: false };
+  }
+  if (mmol >= 7.0) return { label: `Cao lúc đói (≥7,0 mmol/L · ${mgdl} mg/dL)`, badge: "badge-grade-c", red: false };
+  if (mmol >= 5.6) return { label: `Tiền đái tháo đường / cận cao (${mgdl} mg/dL)`, badge: "badge-grade-b", red: false };
+  return { label: `Bình thường lúc đói (<5,6 mmol/L · ${mgdl} mg/dL)`, badge: "badge-grade-a", red: false };
+}
+
+function formatVitalShortDate(ts) {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function formatVitalDateTime(ts) {
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function renderVitalsSvgChart(type, entries) {
+  const list = entries.slice(0, 14).reverse(); // tối đa 14 lần gần nhất theo thứ tự thời gian
+  if (list.length < 2) {
+    return `<p class="history-count-text" style="text-align:center;padding:16px 8px;">Thêm ít nhất <strong>2 lần đo</strong> để vẽ biểu đồ xu hướng.</p>`;
+  }
+
+  const W = 320, H = 136, padL = 34, padR = 12, padT = 14, padB = 24;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const xAt = i => padL + (list.length === 1 ? plotW / 2 : (i / (list.length - 1)) * plotW);
+
+  let vals = [];
+  let refLine = null;
+  if (type === "bp") {
+    vals = list.flatMap(e => [e.sys, e.dia]).concat([135, 85]);
+    refLine = { yVal: 135, label: "135" };
+  } else if (type === "glucose") {
+    vals = list.map(e => e.val).concat([5.6, 7.0]);
+    refLine = { yVal: 7.0, label: "7.0" };
+  } else {
+    vals = list.map(e => e.val);
+  }
+
+  let minV = Math.min(...vals);
+  let maxV = Math.max(...vals);
+  if (maxV - minV < 1) { maxV += 1; minV = Math.max(0, minV - 1); }
+  const margin = (maxV - minV) * 0.12;
+  minV = Math.max(0, minV - margin);
+  maxV = maxV + margin;
+
+  const yAt = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+
+  const refSvg = refLine
+    ? `<line x1="${padL}" y1="${yAt(refLine.yVal).toFixed(1)}" x2="${W - padR}" y2="${yAt(refLine.yVal).toFixed(1)}" stroke="var(--amber)" stroke-dasharray="4 3" stroke-width="1" opacity="0.75"></line>
+       <text x="${padL - 4}" y="${(yAt(refLine.yVal) + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--amber)">${refLine.label}</text>`
+    : "";
+
+  let seriesSvg = "";
+  if (type === "bp") {
+    const sysPts = list.map((e, i) => `${xAt(i).toFixed(1)},${yAt(e.sys).toFixed(1)}`).join(" ");
+    const diaPts = list.map((e, i) => `${xAt(i).toFixed(1)},${yAt(e.dia).toFixed(1)}`).join(" ");
+    seriesSvg = `
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${sysPts}"></polyline>
+      <polyline fill="none" stroke="var(--text-secondary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 2" points="${diaPts}"></polyline>
+      ${list.map((e, i) => `
+        <circle cx="${xAt(i).toFixed(1)}" cy="${yAt(e.sys).toFixed(1)}" r="3.2" fill="var(--accent)"></circle>
+        <circle cx="${xAt(i).toFixed(1)}" cy="${yAt(e.dia).toFixed(1)}" r="2.6" fill="var(--text-secondary)"></circle>
+      `).join("")}
+    `;
+  } else {
+    const pts = list.map((e, i) => `${xAt(i).toFixed(1)},${yAt(e.val).toFixed(1)}`).join(" ");
+    seriesSvg = `
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts}"></polyline>
+      ${list.map((e, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(e.val).toFixed(1)}" r="3.2" fill="var(--accent)"></circle>`).join("")}
+    `;
+  }
+
+  const firstLbl = formatVitalShortDate(list[0].ts);
+  const lastLbl = formatVitalShortDate(list[list.length - 1].ts);
+
+  return `
+    <div class="vitals-chart-wrap">
+      <svg viewBox="0 0 ${W} ${H}" class="vitals-svg" role="img" aria-label="Biểu đồ xu hướng chỉ số sức khỏe">
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--border-hairline)" stroke-width="1"></line>
+        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border-hairline)" stroke-width="1"></line>
+        <text x="${padL - 4}" y="${padT + 4}" text-anchor="end" font-size="9" fill="var(--text-tertiary)">${Math.round(maxV)}</text>
+        <text x="${padL - 4}" y="${H - padB}" text-anchor="end" font-size="9" fill="var(--text-tertiary)">${Math.round(minV)}</text>
+        ${refSvg}
+        ${seriesSvg}
+        <text x="${padL}" y="${H - 6}" text-anchor="start" font-size="9.5" fill="var(--text-tertiary)">${escapeHtml(firstLbl)}</text>
+        <text x="${W - padR}" y="${H - 6}" text-anchor="end" font-size="9.5" fill="var(--text-tertiary)">${escapeHtml(lastLbl)}</text>
+      </svg>
+      ${type === "bp" ? `<div class="vitals-legend"><span><i style="background:var(--accent)"></i> Tâm thu</span><span><i style="background:var(--text-secondary)"></i> Tâm trương</span><span><i style="background:var(--amber)"></i> Ngưỡng 135</span></div>` : ""}
+    </div>
+  `;
+}
+
+function buildVitalsSummaryText(type) {
+  const entries = (state.vitalsLog || []).filter(x => x.type === type).slice(0, 14);
+  if (!entries.length) return "Chưa có dữ liệu chỉ số.";
+  const title = type === "bp" ? "NHẬT KÝ HUYẾT ÁP TẠI NHÀ" : type === "glucose" ? "NHẬT KÝ ĐƯỜNG HUYẾT" : "NHẬT KÝ CÂN NẶNG";
+  const lines = [title];
+  entries.forEach(e => {
+    const dt = formatVitalDateTime(e.ts);
+    if (type === "bp") lines.push(`- ${dt}: ${e.sys}/${e.dia} mmHg${e.pulse ? ` (mạch ${e.pulse})` : ""}`);
+    else if (type === "glucose") lines.push(`- ${dt}: ${e.val} mmol/L (${Math.round(e.val * 18)} mg/dL, ${e.timing === "postmeal" ? "sau ăn 2h" : "lúc đói"})`);
+    else lines.push(`- ${dt}: ${e.val} kg`);
+  });
+  return lines.join("\n");
+}
+
+function renderVitalsTrackerTool() {
+  const vType = state.vitalType || "bp";
+  const entries = (state.vitalsLog || []).filter(x => x.type === vType);
+  const latest = entries[0];
+
+  let formHtml = "";
+  if (vType === "bp") {
+    formHtml = `
+      <div class="calc-grid">
+        <label class="calc-field">
+          <span>Tâm thu (mmHg)</span>
+          <input id="vitalSys" type="number" min="60" max="260" class="calc-input tabular" placeholder="125" value="125">
+        </label>
+        <label class="calc-field">
+          <span>Tâm trương (mmHg)</span>
+          <input id="vitalDia" type="number" min="35" max="160" class="calc-input tabular" placeholder="80" value="80">
+        </label>
+        <label class="calc-field" style="grid-column:span 2;">
+          <span>Nhịp tim (lần/phút — tùy chọn)</span>
+          <input id="vitalPulse" type="number" min="35" max="200" class="calc-input tabular" placeholder="72">
+        </label>
+      </div>
+    `;
+  } else if (vType === "glucose") {
+    formHtml = `
+      <div class="calc-grid">
+        <label class="calc-field">
+          <span>Đường huyết (mmol/L)</span>
+          <input id="vitalGlucose" type="number" min="1.5" max="35" step="0.1" class="calc-input tabular" placeholder="5.4" value="5.4">
+        </label>
+        <label class="calc-field">
+          <span>Thời điểm đo</span>
+          <select id="vitalTiming" class="calc-input">
+            <option value="fasting">Lúc đói (≥8h)</option>
+            <option value="postmeal">Sau ăn 2 giờ</option>
+          </select>
+        </label>
+      </div>
+    `;
+  } else {
+    formHtml = `
+      <div class="calc-grid">
+        <label class="calc-field" style="grid-column:span 2;">
+          <span>Cân nặng (kg)</span>
+          <input id="vitalWeight" type="number" min="15" max="250" step="0.1" class="calc-input tabular" placeholder="60.0" value="${escapeHtml(state.profile ? state.profile.weightKg : 60)}">
+        </label>
+      </div>
+    `;
+  }
+
+  let latestBadgeHtml = "";
+  if (latest) {
+    if (vType === "bp") {
+      const c = classifyHomeBp(latest.sys, latest.dia);
+      latestBadgeHtml = `<div class="${c.red ? "red-flag-box" : "info-callout"}" style="margin:10px 0;"><p class="detail-p tabular" style="margin:0;"><strong>Mới nhất:</strong> ${latest.sys}/${latest.dia} mmHg — ${escapeHtml(c.label)}</p></div>`;
+    } else if (vType === "glucose") {
+      const c = classifyGlucose(latest.val, latest.timing);
+      latestBadgeHtml = `<div class="${c.red ? "red-flag-box" : "info-callout"}" style="margin:10px 0;"><p class="detail-p tabular" style="margin:0;"><strong>Mới nhất:</strong> ${latest.val} mmol/L — ${escapeHtml(c.label)}</p></div>`;
+    } else {
+      const h = (state.profile && state.profile.heightCm) || 165;
+      const bmi = (latest.val / ((h / 100) ** 2)).toFixed(1);
+      latestBadgeHtml = `<div class="info-callout" style="margin:10px 0;"><p class="detail-p tabular" style="margin:0;"><strong>Mới nhất:</strong> ${latest.val} kg (BMI ước tính ${bmi} theo chiều cao ${h} cm)</p></div>`;
+    }
+  }
+
+  return `
+    <div class="detail-block">
+      <h3 class="detail-block-title">Nhật ký chỉ số cơ bản (lưu trên thiết bị)</h3>
+      <div class="segmented" role="group" aria-label="Chọn loại chỉ số theo dõi" style="margin-bottom:12px;">
+        <button type="button" class="segment-btn ${vType === "bp" ? "active" : ""}" data-vital-type="bp">Huyết áp</button>
+        <button type="button" class="segment-btn ${vType === "glucose" ? "active" : ""}" data-vital-type="glucose">Đường huyết</button>
+        <button type="button" class="segment-btn ${vType === "weight" ? "active" : ""}" data-vital-type="weight">Cân nặng</button>
+      </div>
+      ${formHtml}
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button type="button" class="action-btn primary" id="addVitalBtn" style="flex:1;">+ Ghi chỉ số hôm nay</button>
+        ${entries.length ? `<button type="button" class="action-btn" id="copyVitalsBtn">Sao chép</button>` : ""}
+      </div>
+      ${latestBadgeHtml}
+      ${renderVitalsSvgChart(vType, entries)}
+    </div>
+
+    ${entries.length ? `
+      <div class="section-header">
+        <h3 class="section-title" style="font-size:15px;">Lịch sử đo gần đây</h3>
+        <span class="section-count">${entries.length} lần</span>
+      </div>
+      <div class="ios-group">
+        ${entries.slice(0, 15).map(e => {
+          const valStr = vType === "bp"
+            ? `${e.sys}/${e.dia} mmHg${e.pulse ? ` · Mạch ${e.pulse}` : ""}`
+            : vType === "glucose"
+              ? `${e.val} mmol/L (${Math.round(e.val * 18)} mg/dL · ${e.timing === "postmeal" ? "Sau ăn 2h" : "Lúc đói"})`
+              : `${e.val} kg`;
+          return `
+            <div class="history-row-wrap">
+              <div class="list-row history-row-main" style="cursor:default;">
+                <div class="row-main">
+                  <div class="row-title tabular">${escapeHtml(valStr)}</div>
+                  <div class="row-meta-line"><span class="history-time">${escapeHtml(formatVitalDateTime(e.ts))}</span></div>
+                </div>
+              </div>
+              <button type="button" class="history-remove-btn" data-delete-vital-id="${escapeHtml(e.id)}" aria-label="Xóa bản ghi">
+                ${ICONS.closeSmall}
+              </button>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    ` : ""}
+  `;
+}
+
+// =========================================================================
+// 3. PHIẾU MANG ĐI KHÁM BÁC SĨ (PRE-VISIT CHECKLIST)
+// =========================================================================
+const UNIVERSAL_DOCTOR_QS = [
+  "Tôi cần làm thêm xét nghiệm hoặc chẩn đoán hình ảnh nào trước khi bắt đầu/đổi thuốc?",
+  "Thuốc mới kê có tương tác với các thuốc hoặc thực phẩm bổ sung tôi đang dùng không?",
+  "Dấu hiệu cảnh báo nào khiến tôi cần tái khám sớm hoặc đến cấp cứu ngay?"
+];
+
+function loadPrevisitDraft() {
+  try {
+    const raw = localStorage.getItem(PREVISIT_STORAGE_KEY);
+    if (!raw) return { diseaseId: "", checkedSymptoms: [], customSymptoms: "", medsText: "", checkedQuestions: [], customQuestion: "" };
+    const p = JSON.parse(raw);
+    return {
+      diseaseId: String((p && p.diseaseId) || ""),
+      checkedSymptoms: Array.isArray(p && p.checkedSymptoms) ? p.checkedSymptoms : [],
+      customSymptoms: String((p && p.customSymptoms) || ""),
+      medsText: String((p && p.medsText) || ""),
+      checkedQuestions: Array.isArray(p && p.checkedQuestions) ? p.checkedQuestions : [],
+      customQuestion: String((p && p.customQuestion) || "")
+    };
+  } catch (e) {
+    return { diseaseId: "", checkedSymptoms: [], customSymptoms: "", medsText: "", checkedQuestions: [], customQuestion: "" };
+  }
+}
+
+function savePrevisitDraft() {
+  try {
+    localStorage.setItem(PREVISIT_STORAGE_KEY, JSON.stringify(state.previsit));
+  } catch (e) {}
+}
+
+function openPrevisitFor(diseaseId) {
+  const id = diseaseId || "";
+  if (id && state.previsit.diseaseId !== id) {
+    state.previsit.diseaseId = id;
+    state.previsit.checkedSymptoms = [];
+    const d = findDisease(id);
+    const qs = d ? toStringArray(d.doctorQuestions) : [];
+    state.previsit.checkedQuestions = qs.slice(0, 2);
+    savePrevisitDraft();
+  }
+  openDetail("previsit", id || "general");
+}
+
+function buildPrevisitSummaryText() {
+  const pv = state.previsit || loadPrevisitDraft();
+  const d = pv.diseaseId ? findDisease(pv.diseaseId) : null;
+  const p = state.profile || loadUserProfile();
+  const lines = ["PHIẾU TÓM TẮT MANG ĐI KHÁM BÁC SĨ"];
+  lines.push(`Ngày chuẩn bị: ${formatVitalDateTime(Date.now())}`);
+  if (p.saved) {
+    lines.push(`Hồ sơ: ${p.sex === "male" ? "Nam" : "Nữ"}, ${p.age} tuổi, ${p.heightCm} cm, ${p.weightKg} kg`);
+  }
+  if (d) {
+    lines.push(`Vấn đề quan tâm: ${d.name} (${d.icd})`);
+  }
+
+  const latestBp = (state.vitalsLog || []).find(x => x.type === "bp");
+  const latestGlu = (state.vitalsLog || []).find(x => x.type === "glucose");
+  if (latestBp || latestGlu) {
+    const vParts = [];
+    if (latestBp) vParts.push(`HA gần nhất ${latestBp.sys}/${latestBp.dia} mmHg (${formatVitalShortDate(latestBp.ts)})`);
+    if (latestGlu) vParts.push(`ĐH gần nhất ${latestGlu.val} mmol/L (${formatVitalShortDate(latestGlu.ts)})`);
+    lines.push(`Chỉ số tự đo: ${vParts.join(" | ")}`);
+  }
+
+  const symList = [...(pv.checkedSymptoms || [])];
+  if (pv.customSymptoms && pv.customSymptoms.trim()) symList.push(pv.customSymptoms.trim());
+  lines.push("");
+  lines.push("1. Triệu chứng đang gặp:");
+  if (symList.length) symList.forEach(s => lines.push(`- ${s}`));
+  else lines.push("- (Chưa ghi nhận triệu chứng cụ thể)");
+
+  lines.push("");
+  lines.push("2. Thuốc & thực phẩm bổ sung đang dùng:");
+  lines.push(pv.medsText && pv.medsText.trim() ? pv.medsText.trim() : "- Không dùng / Chưa điền");
+
+  const qList = [...(pv.checkedQuestions || [])];
+  if (pv.customQuestion && pv.customQuestion.trim()) qList.push(pv.customQuestion.trim());
+  lines.push("");
+  lines.push("3. Câu hỏi muốn trao đổi với bác sĩ:");
+  if (qList.length) qList.forEach((q, idx) => lines.push(`${idx + 1}. ${q}`));
+  else lines.push("- (Chưa chọn câu hỏi)");
+
+  return lines.join("\n");
+}
+
+function renderPrevisitSheet(diseaseId) {
+  const pv = state.previsit || loadPrevisitDraft();
+  const activeDiseaseId = (diseaseId && diseaseId !== "general") ? diseaseId : pv.diseaseId;
+  const d = activeDiseaseId ? findDisease(activeDiseaseId) : null;
+  const p = state.profile || loadUserProfile();
+  const latestBp = (state.vitalsLog || []).find(x => x.type === "bp");
+  const latestGlu = (state.vitalsLog || []).find(x => x.type === "glucose");
+
+  const symOptions = d ? toStringArray(d.symptoms) : [
+    "Mệt mỏi kéo dài hoặc sụt cân không rõ nguyên nhân",
+    "Đau đầu, chóng mặt hoặc choáng váng",
+    "Khó thở, tức ngực hoặc hồi hộp đánh trống ngực",
+    "Rối loạn tiêu hóa (đau bụng, ợ nóng, buồn nôn, tiêu chảy)",
+    "Khó ngủ, ngủ chập chờn hoặc đau nhức cơ xương khớp"
+  ];
+  const qOptions = [...(d ? toStringArray(d.doctorQuestions) : []), ...UNIVERSAL_DOCTOR_QS];
+
+  return `
+    <div class="detail-block">
+      <h2 class="detail-heading" style="margin-top:0;">Phiếu mang đi khám bác sĩ</h2>
+      <p class="detail-p" style="margin:4px 0 0;">Tích chọn triệu chứng, điền thuốc đang uống và câu hỏi quan trọng để sao chép hoặc in mang vào phòng khám.</p>
+      ${d ? `<div class="row-meta-line" style="margin-top:10px;"><span class="badge badge-grade-a">Bệnh lý: ${escapeHtml(d.name)}</span></div>` : ""}
+      ${(p.saved || latestBp || latestGlu) ? `
+        <div class="synonym-hint" style="margin-top:10px;margin-bottom:0;">
+          ${p.saved ? `<strong>Hồ sơ:</strong> ${p.sex === "male" ? "Nam" : "Nữ"}, ${escapeHtml(p.age)} tuổi (${escapeHtml(p.heightCm)} cm · ${escapeHtml(p.weightKg)} kg)` : ""}
+          ${latestBp ? `<br><strong>HA gần nhất:</strong> ${latestBp.sys}/${latestBp.dia} mmHg (${formatVitalShortDate(latestBp.ts)})` : ""}
+          ${latestGlu ? ` · <strong>ĐH:</strong> ${latestGlu.val} mmol/L` : ""}
+        </div>
+      ` : ""}
+    </div>
+
+    <div class="detail-block">
+      <h3 class="detail-block-title">1. Triệu chứng đang gặp</h3>
+      <div class="previsit-checklist">
+        ${symOptions.map((sym, idx) => {
+          const checked = pv.checkedSymptoms.includes(sym);
+          return `
+            <label class="previsit-check-item">
+              <input type="checkbox" data-pv-symptom-idx="${idx}" data-pv-val="${escapeHtml(sym)}" ${checked ? "checked" : ""}>
+              <span>${escapeHtml(sym)}</span>
+            </label>
+          `;
+        }).join("")}
+      </div>
+      <textarea id="pvCustomSymptoms" class="calc-input" rows="2" placeholder="Ghi thêm triệu chứng khác, thời gian khởi phát (ví dụ: đau âm ỉ 3 ngày nay)..." style="width:100%;margin-top:8px;">${escapeHtml(pv.customSymptoms)}</textarea>
+    </div>
+
+    <div class="detail-block">
+      <h3 class="detail-block-title">2. Thuốc &amp; Thực phẩm bổ sung đang dùng</h3>
+      <textarea id="pvMedsText" class="calc-input" rows="3" placeholder="Liệt kê thuốc kê đơn, thuốc không kê đơn (OTC), vitamin/thảo dược và liều đang uống..." style="width:100%;">${escapeHtml(pv.medsText)}</textarea>
+    </div>
+
+    <div class="detail-block">
+      <h3 class="detail-block-title">3. Câu hỏi muốn hỏi bác sĩ</h3>
+      <div class="previsit-checklist">
+        ${qOptions.map((q, idx) => {
+          const checked = pv.checkedQuestions.includes(q);
+          return `
+            <label class="previsit-check-item">
+              <input type="checkbox" data-pv-question-idx="${idx}" data-pv-val="${escapeHtml(q)}" ${checked ? "checked" : ""}>
+              <span>${escapeHtml(q)}</span>
+            </label>
+          `;
+        }).join("")}
+      </div>
+      <input id="pvCustomQuestion" type="text" class="calc-input" placeholder="Thêm câu hỏi riêng của bạn..." value="${escapeHtml(pv.customQuestion)}" style="width:100%;margin-top:8px;">
+    </div>
+
+    <div class="detail-block" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button type="button" class="action-btn primary" id="copyPrevisitBtn">Sao chép phiếu</button>
+      <button type="button" class="action-btn" id="printPrevisitBtn">In / Lưu PDF</button>
+      <button type="button" class="action-btn" id="resetPrevisitBtn" style="grid-column:span 2;color:var(--red);">Làm mới phiếu đi khám</button>
+    </div>
+  `;
+}
+
+function resetPrevisitDraft() {
+  state.previsit = { diseaseId: "", checkedSymptoms: [], customSymptoms: "", medsText: "", checkedQuestions: [], customQuestion: "" };
+  savePrevisitDraft();
+  showToast("Đã làm mới phiếu đi khám");
+}

@@ -1,44 +1,32 @@
 {
-  "name": "Trạm Văn — Ôn thi Ngữ văn vào lớp 10",
-  "short_name": "Trạm Văn",
-  "description": "Ứng dụng tự học Ngữ văn lớp 9 ôn thi vào lớp 10 Hà Nội 2027 chuẩn GDPT 2018: 6 Chuyên đề Đọc hiểu, 20 Đề Đọc hiểu 4đ, 6 khuôn Xưởng viết, 16 Đề thi thử 120p, 67 Dẫn chứng chuẩn xác và Chấm AI.",
-  "start_url": "./index.html",
+  "name": "Y Khoa Thực Chứng",
+  "short_name": "Y Khoa",
+  "description": "Tra cứu bệnh lý, dinh dưỡng, tương tác thuốc và giao thức chăm sóc sức khỏe theo y học thực chứng",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#F3F7FC",
-  "theme_color": "#171926",
+  "orientation": "portrait",
+  "background_color": "#F6F7F9",
+  "theme_color": "#0E5A52",
   "lang": "vi",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "./assets/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-maskable-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icons/icon-maskable-512.png",
+      "src": "./assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "./icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ]
 }
