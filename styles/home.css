@@ -1,0 +1,292 @@
+/* Trang Tổng quan */
+.hero-card {
+  margin-bottom: 14px;
+  border: 0.5px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.hero-art {
+  position: relative;
+  padding: 74px 16px 16px;
+  background: linear-gradient(200deg, var(--hero-to), var(--hero-from) 78%);
+  color: #FFFFFF;
+  overflow: hidden;
+}
+
+.hero-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 190px;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.13);
+  stroke-width: 1;
+}
+.hero-lines .hero-pulse {
+  stroke: rgba(190, 243, 232, 0.6);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hero-lines .hero-cross {
+  fill: rgba(255, 255, 255, 0.16);
+  stroke: none;
+}
+
+.hero-title {
+  position: relative;
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: calc(27px * var(--text-scale));
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.24;
+}
+.hero-sub {
+  position: relative;
+  margin: 6px 0 0;
+  max-width: 34em;
+  text-wrap: pretty;
+  font-size: calc(14px * var(--text-scale));
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.hero-stats {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.hero-stat {
+  position: relative;
+  min-height: 36px;
+  padding: 0 9px;
+  border: 0.5px solid rgba(255, 255, 255, 0.24);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.13);
+  color: #FFFFFF;
+  font-size: calc(12.5px * var(--text-scale));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.hero-stat::after {
+  content: "";
+  position: absolute;
+  inset: -5px -3px;
+}
+.hero-stat strong {
+  font-weight: 700;
+}
+
+.hero-tip {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 16px;
+}
+.hero-tip.tip-changed {
+  animation: tip-in 0.26s var(--spring);
+}
+@keyframes tip-in {
+  from { opacity: 0.2; transform: translate3d(0, 6px, 0); }
+}
+/* Giữ chỗ 5 dòng tiêu đề và nội dung để nút "Mẹo khác" không nhảy khi đổi mẹo */
+.hero-tip-body {
+  min-height: calc(131px * var(--text-scale));
+}
+.hero-tip-body .section-eyebrow {
+  margin: 0 0 2px;
+}
+.hero-tip-title {
+  margin: 0;
+  font-size: calc(16px * var(--text-scale));
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+.hero-tip-text {
+  margin: 4px 0 0;
+  font-size: calc(14px * var(--text-scale));
+  line-height: 1.5;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hero-tip-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.hero-tip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 22px;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: calc(14px * var(--text-scale));
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s var(--ios-ease);
+}
+.hero-tip-btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.hero-tip-btn:active {
+  transform: scale(0.96);
+}
+
+/* Lưới công cụ */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tool-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 128px;
+  padding: 14px;
+  border: 0.5px solid var(--border-hairline);
+  border-radius: var(--radius-group);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s var(--ios-ease);
+}
+.tool-tile:active,
+.path-card:active,
+.mini-card:active {
+  transform: scale(0.975);
+}
+.tool-name {
+  margin-top: 12px;
+  font-size: calc(15px * var(--text-scale));
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.tool-note {
+  margin-top: 2px;
+  font-size: calc(12.5px * var(--text-scale));
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* Dải thẻ cuộn ngang */
+.card-scroller {
+  display: flex;
+  gap: 10px;
+  margin: 0 calc(-1 * var(--page-x));
+  padding: 0 var(--page-x) 4px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--page-x);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.card-scroller::-webkit-scrollbar {
+  display: none;
+}
+.path-card,
+.mini-card {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  scroll-snap-align: start;
+  border: 0.5px solid var(--border-hairline);
+  border-radius: var(--radius-group);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s var(--ios-ease);
+}
+.path-card {
+  width: calc(190px * var(--text-scale));
+  padding: 0 14px 14px;
+  overflow: hidden;
+}
+.path-art {
+  align-self: stretch;
+  height: 84px;
+  margin: 0 -14px 12px;
+  padding: 0 16px 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  color: rgba(255, 255, 255, 0.86);
+  background: linear-gradient(200deg, #1A8578, #0A4F49);
+}
+.path-1 .path-art { background: linear-gradient(200deg, #2375A8, #124A73); }
+.path-2 .path-art { background: linear-gradient(200deg, #14766D, #073F3B); }
+.path-3 .path-art { background: linear-gradient(200deg, #5F6BB5, #383F7D); }
+.path-4 .path-art { background: linear-gradient(200deg, #54707A, #2A4049); }
+.path-mine {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0B6259;
+  font-size: calc(12px * var(--text-scale));
+  font-weight: 700;
+}
+.path-name {
+  font-size: calc(16px * var(--text-scale));
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.path-note {
+  margin-top: 3px;
+  font-size: calc(13px * var(--text-scale));
+  line-height: 1.42;
+  color: var(--text-secondary);
+}
+.mini-card {
+  width: calc(136px * var(--text-scale));
+  padding: 14px;
+}
+.mini-name {
+  margin-top: 10px;
+  font-size: calc(15px * var(--text-scale));
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.mini-note {
+  margin-top: 2px;
+  font-size: calc(12.5px * var(--text-scale));
+  line-height: 1.4;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.home-disclaimer {
+  margin: 22px 0 0;
+}
