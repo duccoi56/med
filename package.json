@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "description": "Chỉ dùng cho kiểm thử và phát hành. Ứng dụng chạy trực tiếp, không cần npm hay build.",
+  "scripts": {
+    "test": "node --test",
+    "release": "node tools/release.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
